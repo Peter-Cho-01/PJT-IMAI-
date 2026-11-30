@@ -1,4 +1,4 @@
-"""master.xlsx → 비밀번호로 암호화된 현황판 site/index.html (+ site/hash.txt)
+"""[v7 부서 Master] master.xlsx → 비밀번호로 암호화된 현황판 site/index.html (+ site/hash.txt)
 - 현황판에 필요한 시트 5개의 저장값만 뽑아(수식·다른 시트 제외) AES-256-GCM으로 암호화한다.
 - 키 = PBKDF2-SHA256(비밀번호, salt, 600,000회). salt는 저장소마다 고정 → '7일 기억'이 갱신 후에도 유지됨.
 usage: python build_site.py master.xlsx template/viewer.html site   (환경변수 DASH_PASSWORD 필수)
@@ -14,7 +14,10 @@ if len(PW) < 8:
     sys.exit("실패: 저장소 Secrets에 DASH_PASSWORD(8자 이상, 12자 이상 권장)가 없습니다.")
 ITER = 600_000
 NEED = ['Html 전용', 'Dry Powder', '월별 Dry Powder', 'DP_현황판', 'Dash Board', 'S3~G2 배분', '국내 딜 인벤토리', '해외 딜 인벤토리']
-IMA_SHEET = re.compile(r'^[SG]\d{1,2}$')          # S1~S7, G1… IMA 시트 (수익률 시뮬레이션용, 위쪽 행만)
+IMA_SHEET = re.compile(r'^[SG]\d{1,2}$')
+ASIS_SHEET = re.compile(r'^AsIs_[SG]\d{1,2}$')
+CASH_SHEET = re.compile(r'^AsIs_(거래내역|지급주기|지급일정)$')   # 원장 수령 이력 (v7은 거래내역만 있음. 지급주기·지급일정은 예전 구조용)
+# v7: 지급일정(AM~CC)·딜 연결표(AM~AW)·지급 주기 입력(AY~BA)·배분 정리(CE~DB)는 시리즈 시트 안, 배분 딜 보정은 S3~G2 배분 BA~BD → 아래 규칙으로 그대로 포함
 IMA_ROWS = set(range(1, 64)) | set(range(95, 116)) | set(range(185, 196))   # 제원·Snapshot(22~63)·기표예정 목록(95~115)·재투자금리(189~190)
 IMA_MAXCOL = 53                                       # A~BA열만 (오른쪽 계산용 열 제외)
 
@@ -28,9 +31,12 @@ def slim(path):
         el = m.group(0); i = re.search(r'Id="([^"]+)"', el); t = re.search(r'Target="([^"]+)"', el)
         if i and t: relmap[i.group(1)] = t.group(1)
     keep, found = [], []
+    v3 = bool(re.search(r'name="[SG]\d{1,2}\(구\)"', wbx))   # v3 Master: S1 = 엔진, 'S1(구)' = 기존 모델
+    is_eng = lambda nm: bool(ASIS_SHEET.match(nm)) or (v3 and bool(IMA_SHEET.match(nm)))
+    is_ima = lambda nm: (not v3 and bool(IMA_SHEET.match(nm))) or bool(re.match(r'^[SG]\d{1,2}\(구\)$', nm))
     for m in re.finditer(r'<sheet\b[^>]*/>', wbx):
         el = m.group(0); nm = html.unescape(re.search(r'name="([^"]+)"', el).group(1)); rid = re.search(r'r:id="([^"]+)"', el).group(1)
-        if nm in NEED or IMA_SHEET.match(nm):
+        if nm in NEED or is_ima(nm) or is_eng(nm) or CASH_SHEET.match(nm):
             t = relmap[rid]; t = t.lstrip('/') if t.startswith('/') else 'xl/' + t
             keep.append((nm, rid, t, el)); found.append(nm)
     if not any(n in found for n in ('Html 전용', 'Dry Powder', '월별 Dry Powder', 'DP_현황판')):
@@ -58,7 +64,12 @@ def slim(path):
             x = R(t)
             x = re.sub(r'<f\b[^>]*/>|<f\b[^>]*>.*?</f>', '', x, flags=re.S)
             x = re.sub(r'<(conditionalFormatting|dataValidations|extLst)\b.*?</\1>', '', x, flags=re.S)
-            if IMA_SHEET.match(nm):   # 큰 현금흐름 표(196행~)는 빼고 필요한 행만
+            if is_eng(nm):   # 엔진 시리즈 시트: 저장값 전체 (A~AK 엔진 + AM~DB 지급일정·연결표·입력표·배분 정리)
+                x = re.sub(r'<(mergeCells|hyperlinks|rowBreaks|colBreaks|cols)\b.*?</\1>', '', x, flags=re.S)
+            if nm == 'AsIs_거래내역':   # 날짜·거래유형·펀드·딜·종목 코드·금액 열만 (B F G J L P)
+                x = re.sub(r'<(mergeCells|hyperlinks|rowBreaks|colBreaks|cols)\b.*?</\1>', '', x, flags=re.S)
+                x = re.sub(r'<c\b[^>]*?\br="([A-Z]+)\d+"[^>]*?(?:/>|>.*?</c>)', lambda m: m.group(0) if m.group(1) in ('B', 'F', 'G', 'J', 'L', 'P') else '', x, flags=re.S)
+            if is_ima(nm):   # 큰 현금흐름 표(196행~)는 빼고 필요한 행만
                 x = re.sub(r'<row\b[^>]*?\br="(\d+)"[^>]*?(?:/>|>.*?</row>)', lambda m: m.group(0) if int(m.group(1)) in IMA_ROWS else '', x, flags=re.S)
                 x = re.sub(r'<(mergeCells|hyperlinks|rowBreaks|colBreaks)\b.*?</\1>', '', x, flags=re.S)
                 def _col(ref):
