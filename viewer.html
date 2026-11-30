@@ -89,6 +89,8 @@ section{margin-top:30px}
 .sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;flex-wrap:wrap}
 .sec-h h2{font-size:17.3px;margin:0;font-weight:700}
 .sec-h .note{color:var(--ink-3);font-size:13.3px}
+.g2info summary{cursor:pointer;font-weight:700;list-style-position:inside}.g2info summary .g2more{font-weight:400;font-size:11.5px;opacity:.7;margin-left:6px}.g2info details[open] summary .g2more{display:none}.g2info .g2body{margin-top:6px}
+.g2info{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line, #2E434A);border-left:3px solid #5B9BEA;border-radius:8px;font-size:12.8px;line-height:1.65;color:var(--ink-2, inherit)}
 .sec-h .sp{flex:1}
 .panel{background:var(--paper);border-radius:10px;box-shadow:var(--shadow);padding:20px 22px;min-width:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -492,6 +494,10 @@ details.notes div{color:var(--ink-3);font-size:13.3px;line-height:1.75;margin-to
 html[data-theme=light] .teststicker{box-shadow:0 6px 14px rgba(31,42,68,.22),inset 0 0 0 1px rgba(0,0,0,.12)}
 html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker::after{background:rgba(180,186,196,.65)}
 @media (max-width:640px){.teststicker{right:auto;left:172px;top:16px;bottom:auto;padding:4px 10px} .teststicker::before,.teststicker::after{width:22px;height:9px;top:-4px} .teststicker span{display:none} .teststicker b{border:0;padding:0;font-size:12.8px}}
+.asissum{overflow-x:auto;margin:0 0 12px}.asissum table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.asissum th,.asissum td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.asissum th{color:var(--ink3);font-weight:600;font-size:11.5px}
+.asissum td.l,.asissum th.l{text-align:left}.asissum tr.tot td{font-weight:700;border-top:1.5px solid var(--line2)}.asissum td.bad{color:var(--breach)}.asissum tr.on td{background:var(--paper2)}
+.asissum tr[data-n]{cursor:pointer}.asissum .tag{font-size:10.5px;color:var(--ink3);font-weight:400}
 </style>
 </head>
 <body>
@@ -508,7 +514,7 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
     <button class="btn ghost" id="reopen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>다른 파일 열기</button>
   </div>
   <!-- 실험용 표시: 실제 부서 Master로 바꾸면 아래 한 줄 삭제 -->
-  <div class="teststicker" title="실제 부서 마스터 파일 아님, 복사본으로 작업 중"><b>실험용</b><span>실제 부서 마스터 파일 아님, 복사본으로 작업 중</span></div>
+  <div class="teststicker" title="As-is WINK 데이터 기준, To-be Master File 기준"><b>실험용</b><span>As-is WINK 데이터 기준, To-be Master File 기준</span></div>
   <nav class="tabs" id="tabs" hidden aria-label="페이지"><button data-p="g2" class="on">시리즈 운용현황</button><button data-p="sim">수익률 시뮬레이션</button><button data-p="dp">Dry Powder</button><button data-p="appx">Appendix</button></nav>
 </header>
 <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
@@ -552,13 +558,13 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
   <section id="dsec" hidden>
     <div class="sec-h"><h2>일별 Dry Powder</h2><span class="note" id="dnote"></span></div>
     <div class="panel">
-      <div class="dsub"><b>시리즈별 한눈에</b><span>실선 = 기준 B(기표 예정 딜까지 반영) · 점선 = 기준 A(기표완료만) · <i class="dot up"></i>DP 증가일 <i class="dot dn"></i>DP 감소일 · 카드를 누르면 아래에 크게 표시</span></div>
+      <div class="dsub"><b>시리즈별 한눈에</b><span>선 = 기준 B(기표 예정 딜 + 이자·분배금 지급일 반영, 보수 미반영) · <i class="dot up"></i>DP 증가일 <i class="dot dn"></i>DP 감소일 · 카드를 누르면 아래에 크게 표시</span></div>
       <div class="dsm" id="dsm"></div>
     </div>
     <div class="panel" id="dpanel" style="margin-top:14px">
       <div class="dsub"><b id="dchT"></b><span id="dchS"></span></div>
       <div class="seg dsel" id="dchSel"></div>
-      <div class="dleg"><span><i class="ln"></i>기준 B · 기표 예정 딜까지 반영</span><span><i class="ln da"></i>기준 A · 기표완료 딜만</span><span><i class="bx" style="background:var(--safe)"></i>▲ 유입 (상환·만기·환매)</span><span><i class="bx" style="background:var(--stress)"></i>▼ 투자 (딜 기표)</span><span><i class="bx hz"></i>만기 M-3 이후 (현금화 구간)</span></div>
+      <div class="dleg"><span><i class="ln"></i>기준 B · 기표 예정 딜 + 이자·분배금(지급일) 반영</span><span><i class="bx" style="background:var(--safe)"></i>▲ 유입 (상환·만기·환매·이자)</span><span><i class="bx" style="background:var(--stress)"></i>▼ 투자 (딜 기표)</span><span><i class="bx hz"></i>만기 M-3 이후 (현금화 구간)</span></div>
       <div class="dch" id="dch"></div>
       <div class="dsub" style="margin-top:16px"><b>날짜별 일정과 DP 변화</b><span>차트에 마우스를 올리거나 행에 올리면 서로 같은 날짜가 표시됩니다</span></div>
       <div class="devwrap" id="devwrap"><table class="dev" id="dev"></table></div>
@@ -567,21 +573,21 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
     <details class="panel dtbl" style="margin-top:14px">
       <summary>일별 표로 보기 <span class="note">평일 날짜별 숫자 전체</span></summary>
       <div class="ctrls" style="margin:12px 0">
-        <div class="seg" id="dbasis"><button data-b="A">기준 A · 기표완료</button><button data-b="B" class="on">기준 B · 기표 예정 딜까지 반영</button></div>
+        <div class="seg" id="dbasis"><button data-b="B" class="on">기준 B · 기표 예정 딜 + 이자 반영</button></div>
         <div class="seg" id="dunit"><button data-u="amt" class="on">억원</button><button data-u="pct">운용금액 대비 %</button></div>
       </div>
       <div class="heatwrap" id="dwrap"><table class="heat dheat" id="dheat"></table></div>
       <div class="scale"><span>그날 마감 기준 누적 (평일만, 주말·공휴일 입출금은 다음 평일에 반영)</span>
         <span><b style="color:var(--ink)">굵은 숫자</b> = 전날 대비 변동</span>
         <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--hz1,#2A3A3E) 0 3px,var(--hz2,#121C1F) 3px 6px)"></i>만기 M-3 이후 (현금화 구간)</span>
-        <span>색 기준은 월별과 같음 (남은 DP ÷ 운용금액)</span></div>
+        <span>색 = 남은 DP ÷ 운용금액 (밝을수록 투자 여력 큼, 빨강 = 음수)</span></div>
     </details>
   </section>
 
-  <section>
+  <section id="heatsec">
     <div class="sec-h"><h2>월별 Dry Powder</h2><span class="note" id="heatnote"></span><span class="sp"></span>
       <div class="ctrls">
-        <div class="seg" id="basis"><button data-b="A">기준 A · 기표완료</button><button data-b="B" class="on">기준 B · 기표 예정 딜까지 반영</button></div>
+        <div class="seg" id="basis"><button data-b="B" class="on">기준 B · 기표 예정 딜 + 이자 반영</button></div>
         <div class="seg" id="unit"><button data-u="amt" class="on">억원</button><button data-u="pct">운용금액 대비 %</button></div>
       </div></div>
     <div class="panel"><div class="heatwrap"><table class="heat" id="heat"></table></div>
@@ -612,10 +618,21 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
 
   <div class="pagenav"><button class="btn" data-go="sim">수익률 시뮬레이션 →</button><button class="btn" data-go="appx">Appendix →</button></div>
 </div>
+<div class="page" id="page-asis" hidden>
+  <section style="margin-top:0">
+    <div class="sec-h"><h2>S1 수익 추정 · As-Is + To-be</h2><span class="note" id="asisnote">보유 딜 = 회사 원장(As-Is) 기준 실적·정밀 추정 · 기표 예정 딜 = 배분 시트(To-be) · 재투자·보수는 합친 현금흐름으로 한 번 계산</span></div>
+    <div id="asissum"></div>
+    <div class="seg dsel" id="asissel"></div>
+    <div id="asiswarn" class="g2warn" hidden></div>
+    <iframe id="asisframe" title="수익 추정" style="width:100%;height:2400px;border:0;border-radius:10px;background:#F4F6F9;display:block"></iframe>
+  </section>
+  <div class="pagenav"><button class="btn" data-go="g2">시리즈 운용현황 →</button></div>
+</div>
 <div class="page" id="page-g2" hidden>
   <section style="margin-top:0">
-    <div class="sec-h"><h2>시리즈 운용현황</h2><span class="note">Master 기준일 보유·배분 딜로 자동 생성</span></div>
+    <div class="sec-h"><h2>시리즈 운용현황</h2><span class="note" id="g2sub">Master 기준일 보유·배분 딜로 자동 생성</span></div>
     <div id="g2warn" class="g2warn" hidden></div>
+    <div id="g2info" class="g2info" hidden></div>
     <div class="seg dsel" id="g2sel"></div>
     <iframe id="g2frame" title="시리즈 운용현황" style="width:100%;height:1600px;border:0;border-radius:10px;background:var(--canvas);display:block"></iframe>
   </section>
@@ -663,7 +680,7 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
   <details class="notes"><summary>계산 방식과 검증 결과</summary><div id="simhow"></div></details>
   <div class="pagenav"><button class="btn" data-go="dp">← Dry Powder로</button><button class="btn" data-go="appx">Appendix →</button></div>
 </div>
-<div class="foot">이 화면은 Master 파일의 월별 Dry Powder·Dash Board·S3~G2 배분 시트에 엑셀이 저장해 둔 값을 읽어 표시합니다. 월별 DP 값은 다시 계산하지 않으며, 투자 여력·자금 흐름은 그 값을 더하고 빼서 보여 주는 것입니다. 값이 이상하면 Master 엑셀에서 확인하세요.</div>
+<div class="foot">이 화면은 Master 파일의 Html 전용(일별 Dry Powder 기준 B)·Dash Board·S3~G2 배분·AsIs 엔진(시리즈 시트, 지급일정 포함) 시트에 엑셀이 저장해 둔 값을 읽어 표시합니다. DP 값은 다시 계산하지 않으며, 투자 여력·자금 흐름은 그 값을 더하고 빼서 보여 주는 것입니다. 값이 이상하면 Master 엑셀에서 확인하세요.</div>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -675,6 +692,494 @@ html[data-theme=light] .teststicker::before,html[data-theme=light] .teststicker:
 window.IMA_ONEDRIVE = { clientId: '' };
 </script>
 <script type="application/octet-stream" id="embedded-master" data-name=""></script>
+<script type="text/plain" id="asistpl"><!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>예상수익률 · 시나리오</title>
+
+<style>
+:root{--navy:#002060;--ink:#1F2A44;--teal:#0F6E73;--key:#0070C0;--line:#E3E7ED;--hd:#E9EDF3;--bg:#F4F6F9;--card:#fff;--mute:#7A8696;
+--ok:#0F6E73;--rmsc:#0057B8;--rev:#E0A100;--need:#E4002B;
+--display:'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--body:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px}
+header{background:var(--navy);color:#fff;padding:12px 16px;position:relative;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-family:var(--display);font-size:17px;margin:0;font-weight:700}header small{opacity:.85;font-size:11px}
+.scnbadge{background:#E0A100;color:#1F2A44;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700;margin-left:6px}
+main{max-width:none;margin:0 auto;padding:12px 0 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-family:var(--display);font-size:15px;margin:0 0 10px;color:var(--navy);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 small{font-weight:400;color:var(--mute);font-size:11px}
+h3{font-size:13px;margin:16px 0 8px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:760px){.kpis{grid-template-columns:repeat(5,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kpi.alert{border-left-color:var(--need)}
+.kpi .lab{font-size:11px;color:var(--mute)}
+.kpi b{font-family:var(--display);font-size:22px;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi b.badb{color:var(--need)}
+.kpi small{font-size:11px;color:var(--teal);line-height:1.55;font-variant-numeric:tabular-nums}
+.kpi .two{display:flex;gap:12px}.kpi .two em{display:block;font-style:normal;font-size:10px;color:var(--mute)}.kpi .two b{font-size:19px;color:var(--need)}
+.sub{color:var(--mute);font-weight:400;font-size:10.5px}
+.stack{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--hd);margin-top:4px}
+.stack i.mmfseg{background:#C9D1DC}.stack i.ok{background:var(--ok)}.stack i.rmsc{background:var(--rmsc)}.stack i.need{background:var(--need)}
+.c-mmf{color:#8A94A3}.c-ok{color:var(--ok)}.c-rmsc{color:var(--rmsc)}.c-need{color:var(--need)}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--need);font-weight:700}
+.chip{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap}
+.chip.ok{background:#DDF0EF;color:var(--ok)}.chip.rmsc{background:#DCE8F8;color:var(--rmsc)}.chip.rev{background:#FFF1CC;color:#8A6300}.chip.need{background:#FDE0E5;color:var(--need)}.chip.mute{background:var(--hd);color:var(--mute)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th{background:var(--hd);color:var(--ink);font-weight:700;padding:6px;border-bottom:2px solid var(--navy);white-space:nowrap;text-align:center}
+td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--teal);text-align:center}
+td.n{text-align:right}td.b,tr.bold td{font-weight:700}
+td.l,th.l{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;color:var(--ink)}th.l{background:var(--hd)}
+td.bad{color:var(--need)}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--navy);background:#F7F9FC}tr.tot td.l{background:#F7F9FC}
+tr.gidle td{color:var(--mute)}
+table.ana{min-width:460px}table.ana td.adj{background:#EEF4FF;color:var(--navy);font-weight:700}th.adjh{background:#DCE8F8}
+table.inc{min-width:820px}table.mini{min-width:560px}table.edit{min-width:900px}
+table.lay{min-width:980px;border-collapse:separate;border-spacing:0}
+table.lay td{border-bottom:1px solid #fff}table.lay td.k{color:var(--key);font-style:italic}
+table.lay td.bar{border-right:1px solid #fff;min-width:56px}
+table.lay tr.gross td{background:var(--navy);color:#fff;font-weight:700;border-bottom:none}
+table.gantt{min-width:900px;border-collapse:separate;border-spacing:0;font-size:11px}
+table.gantt th{font-size:10.5px;padding:4px 2px;min-width:40px}
+table.gantt th em{display:block;font-style:normal;color:var(--need);font-size:10px}
+table.gantt td.l{min-width:240px;white-space:normal;line-height:1.4;padding:5px 6px}
+.gsub{display:block;color:var(--teal);font-size:10.5px}
+table.gantt td.g{padding:0;height:30px;border-bottom:1px solid var(--line);font-size:10.5px;white-space:nowrap}
+table.gantt .mon{border-left:1px solid #C9D1DC}table.gantt .drawc{box-shadow:inset 2px 0 0 var(--need)}
+table.gantt tr.gsec td{background:var(--hd);font-weight:700;color:var(--navy);font-size:11px;padding:4px 6px}
+.a-ia{background:#0057B8;color:#fff!important}.a-mk{background:#00A86B;color:#fff!important}.a-mz{background:#B9C0CB}.a-need{background:#FDE0E5;color:var(--need)!important}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin:4px 0}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:12px;height:10px;border-radius:2px;display:inline-block}
+.legend i.refk{height:0;border-top:1.5px dashed var(--ink);border-radius:0}.legend i.evk{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid var(--ink);border-radius:0;background:none}
+.legend i.drawl{background:#fff;box-shadow:inset 2px 0 0 var(--need);border:1px solid var(--line)}
+.segs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.seg{font:inherit;font-size:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer}.seg.on{background:var(--navy);border-color:var(--navy);color:#fff}
+h3.hseg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px}@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+label{font-size:12px;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+input{font:inherit;font-size:12px;color:var(--key);font-style:italic;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:#FFFDE7;max-width:100%;text-align:right}
+input.set{background:#EEF4FF;font-weight:700;border-color:#9CC3EE}
+input:focus-visible,button:focus-visible{outline:2px solid var(--key);outline-offset:1px}
+.btn{font:inherit;font-size:13px;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;white-space:nowrap}.btn.ghost{background:#fff;color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.muted{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.6}
+.warnl{margin-top:6px;font-size:12px;color:var(--need);background:#FDF1F3;border-radius:6px;padding:6px 8px;line-height:1.5}
+.capbox{margin-top:8px;font-size:12.5px;color:var(--ink);background:#EEF4FF;border-left:4px solid var(--navy);border-radius:6px;padding:8px 10px;line-height:1.75;font-variant-numeric:tabular-nums}
+.lqwrap{position:relative;margin-top:4px}
+svg.ch{width:100%;min-width:720px;height:auto;display:block}
+svg.ch .ax{font-size:11px;fill:#7A8696;font-variant-numeric:tabular-nums}svg.ch .halo{paint-order:stroke;stroke:#fff;stroke-width:3px}svg.ch .dl{font-size:11px;fill:#1F2A44;font-weight:700}
+.lqtip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,32,96,.12);padding:8px 10px;font-size:11.5px;min-width:210px;max-width:340px;z-index:3}
+.lqtip .th{font-weight:700;color:var(--navy);margin-bottom:4px}.lqtip .tr{display:flex;align-items:center;gap:6px;line-height:1.6}.lqtip .tr i{width:12px;height:3px;display:inline-block}
+.lqtip .tr b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.lqtip .tr span{color:var(--mute)}
+.lqtip .tw{margin-top:3px;color:var(--teal)}.lqtip .tw.bad{color:var(--need);font-weight:700}.lqtip .tf{margin-top:5px;font-weight:700;color:var(--ink)}.lqtip .tfl{color:var(--ink);white-space:normal;line-height:1.5}
+@media print{header{position:static}.lqtip{display:none!important}.card{break-inside:avoid}}
+</style></head><body><div id="root"></div>
+<script id="state" type="application/json">__STATE__<\/script>
+<script>
+// 기준값 = Master AsIs_시리즈 엔진 시트 저장값(억원). 시나리오는 그 위에 일별 증분으로 계산.
+const DATA = JSON.parse(document.getElementById('state').textContent);
+const V = Object.fromEntries(DATA.S.map(r => [r.key, r.value])), A = DATA.A, P = DATA.P, D = DATA.D;
+const DAY = 864e5, T = s => Date.parse(s), dd = (a, b) => (T(b) - T(a)) / DAY;
+const IDX = {}; D.forEach((o, i) => IDX[o.date] = i);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const pc = (x, d = 2) => x == null || isNaN(x) ? '-' : (x * 100).toFixed(d) + '%';
+const bp = x => (x >= 0 ? '+' : '') + Math.round(x * 10000) + 'bp';
+const ek = x => x == null || isNaN(x) ? '-' : (Math.abs(x) < 0.05 ? '-' : (Math.round(x * 10) / 10).toLocaleString('ko-KR', {minimumFractionDigits: 1, maximumFractionDigits: 1}));
+const won = x => Math.round(x).toLocaleString('ko-KR') + '억';
+const sg = x => (x >= 0 ? '+' : '') + ek(x);
+const md = s => { const d = new Date(T(s)); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+const ymd = s => s ? s.slice(2).replace(/-/g, '.') : '-';
+const SER = DATA.ser || 'S1', SRC = DATA.src || '', ENG = 'AsIs_' + SER;
+const STKEY = 'ima_' + SER.toLowerCase() + '_scenario_v2';
+const EMPTY = () => ({rr: null, lump: 0, drate: null, rates: {}, evv: {}, cg: {}});
+let SC = EMPTY(), SAVED = null;
+try { SAVED = JSON.parse(localStorage.getItem(STKEY) || 'null'); if (SAVED) SC = Object.assign(EMPTY(), JSON.parse(JSON.stringify(SAVED.sc))); } catch (e) {}
+let LQR = 'pre', LQT = false, DET = 'q';
+
+// ---------- 고정 입력 ----------
+const M = {cut: V.cut, setdt: V.setdt, matdt: V.matdt, sale: V.sale, days: V.days, amt: V.amt, base: V.base, csh: V.csh, fee: V.fee, rr: V.rr, buf: V.buf, feeacc: V.feeacc};
+const HOLD = A.filter(a => a.cls !== '유동성');
+const LIQF0 = A.filter(a => a.cls === '유동성펀드').reduce((s, a) => s + a.eval, 0);
+const DEALS = P.map(p => {
+  const live = p.status === '예정', days = live && p.end ? dd(p.date, p.end) : 0;
+  const r0 = live && p.amt > 0 && days > 0 ? (p.rate_tbd ? 0 : p.est_inc / (p.amt * days / 365)) : null;
+  return Object.assign({}, p, {live, days, r0, tbd: !!p.rate_tbd});
+});
+function quarters() { // 설정일 기준 3개월 구간
+  const out = []; let a = T(M.setdt);
+  for (let k = 1; a <= T(M.matdt); k++) { const s = new Date(T(M.setdt)); const b = Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 3 * k, s.getUTCDate()) - DAY;
+    out.push({a: new Date(a).toISOString().slice(0, 10), b: new Date(Math.min(b, T(M.matdt))).toISOString().slice(0, 10), lab: 3 * k + 'M'}); a = b + DAY; }
+  return out;
+}
+const Q = quarters();
+
+// ---------- 엔진 ----------
+function calc() {
+  const N = D.length, rr1 = SC.rr != null ? SC.rr : M.rr;
+  const lump = new Array(N).fill(0), dInc = new Array(N).fill(0), evNotes = {};
+  const evRows = HOLD.map(a => {
+    const fin = a.sale_eval_eok, vIn = SC.evv[a.no], g = +SC.cg[a.no] || 0, on = a.end && IDX[a.end] > 0;
+    const d = on && vIn != null && fin != null ? vIn - fin : 0;
+    if (on && (d || g)) { lump[IDX[a.end]] += d + g; (evNotes[a.end] = evNotes[a.end] || []).push([a.name + (g ? ' 평가·전환손익' : ' 매각시 평가'), d + g]); }
+    return Object.assign({}, a, {fin, vIn, g, d, fin1: fin == null ? null : fin + d, chg0: a.ev_chg, chg1: a.ev_chg + d + g, on});
+  });
+  if (+SC.lump) { lump[IDX[M.sale]] += +SC.lump; (evNotes[M.sale] = evNotes[M.sale] || []).push(['매각일 평가 일괄 조정', +SC.lump]); }
+  const deals = DEALS.map(e => {
+    if (!e.live || e.r0 == null) return Object.assign({}, e, {r1: e.r0, dI: 0, und: false});
+    const set = SC.rates[e.row];
+    const r1 = set != null ? set : (e.tbd && SC.drate != null ? SC.drate : e.r0);
+    const dI = e.amt * (r1 - e.r0) * e.days / 365;
+    if (dI) D.forEach((o, i) => { if (i > 0 && o.date > e.date && o.date <= e.end) dInc[i] += dI / e.days; });
+    return Object.assign({}, e, {r1, dI, und: e.tbd && set == null && SC.drate == null});
+  });
+  let dCash = 0, dNav = 0, sFee = 0, sRe = 0, sInc = 0, sEv = 0;
+  const mmf = [D[0].mmf], nav = [D[0].nav], re1 = [0], fee1 = [0];
+  for (let i = 1; i < N; i++) {
+    const prevB = Math.max(0, D[i - 1].mmf), prevS = Math.max(0, D[i - 1].mmf + dCash);
+    const dRe = prevS * rr1 / 365 - prevB * M.rr / 365;
+    dCash += dInc[i] + lump[i] + dRe;
+    const pre = dNav + dInc[i] + lump[i] + dRe, f = pre * M.fee / 365;
+    dNav = pre - f; sFee += f; sRe += dRe; sInc += dInc[i]; sEv += lump[i];
+    mmf.push(D[i].mmf + dCash); nav.push(D[i].nav + dNav); re1.push(D[i].reinv + dRe); fee1.push(D[i].fee + f);
+  }
+  const net = V.net + dNav, feeT = V.fee_t - sFee;
+  const R = {rr1, evRows, deals, evNotes, lump, dInc, mmf, nav, re1, fee1, net, feeT, sFee, sRe, sInc, sEv, dNav,
+    a_ev: V.a_ev + sEv, p_inc: V.p_inc + sInc, reinv: V.reinv + sRe};
+  R.W = wf(net); R.W0 = wf(V.net);
+  R.gross = (net + M.feeacc - feeT - V.oth_t) / M.amt * 365 / M.days;
+  R.gross0 = V.g_ann;
+  R.scenOn = Math.abs(net - V.net) > 1e-6 || SC.rr != null;
+  // 유동성
+  const sale = T(M.sale);
+  R.pim = D.map(o => T(o.date) >= sale ? 0 : LIQF0 - deals.filter(e => e.live && e.funding === 'PIMCO' && e.date <= o.date).reduce((s, e) => s + e.amt, 0));
+  let lmin = Infinity, ldt = null, below = 0, neg = 0;
+  D.forEach((o, i) => { if (!i || T(o.date) >= sale) return; if (mmf[i] < lmin) { lmin = mmf[i]; ldt = o.date; } if (mmf[i] < M.buf) below++; if (mmf[i] < 0) neg++; });
+  Object.assign(R, {lmin, ldt, below, neg});
+  R.und = deals.filter(e => e.und); R.undAmt = R.und.reduce((s, e) => s + e.amt, 0);
+  // 분기별 구성 (기준일 이후)
+  const comp = {'보유자산 수익': [], '배분계획 신규·상환 수익': [], 'PIMCO 재원 포기 수익': [], '평가 변동': [], 'MMF·예금 재투자': [], '보수 (운용·판매·사무)': [], '기타보수': []};
+  Q.forEach(() => Object.keys(comp).forEach(k => comp[k].push(0)));
+  const qOf = s => Q.findIndex(q => s >= q.a && s <= q.b);
+  const aD = HOLD.filter(a => a.end && T(a.end) > T(M.cut) && a.est_inc).map(a => ({end: a.end, v: a.est_inc / dd(M.cut, a.end)}));
+  const pD = deals.filter(e => e.live && e.pimco_cost).map(e => ({a: e.date, v: e.pimco_cost / dd(e.date, M.sale)}));
+  D.forEach((o, i) => { if (!i) return; const q = qOf(o.date); if (q < 0) return;
+    const ai = o.date <= M.sale ? aD.reduce((s, x) => s + (o.date <= x.end ? x.v : 0), 0) : 0;
+    const pi = o.date <= M.sale ? pD.reduce((s, x) => s + (o.date > x.a ? x.v : 0), 0) : 0;
+    comp['보유자산 수익'][q] += ai; comp['PIMCO 재원 포기 수익'][q] += pi; comp['배분계획 신규·상환 수익'][q] += o.income - ai - pi + dInc[i];
+    comp['평가 변동'][q] += o.ev + lump[i]; comp['MMF·예금 재투자'][q] += re1[i]; comp['보수 (운용·판매·사무)'][q] -= fee1[i]; comp['기타보수'][q] -= o.oth; });
+  R.comp = comp;
+  R.qret = Q.map((q, k) => { const i0 = D.findIndex(o => o.date >= q.a), i1 = D.map(o => o.date <= q.b).lastIndexOf(true);
+    if (i0 < 0 || i1 < 1 || q.b <= M.cut) return null; const s = Math.max(1, i0);
+    let g = 0; for (let i = s; i <= i1; i++) g += D[i].income + D[i].ev + lump[i] + dInc[i] + re1[i];
+    return g / nav[s - 1] * 365 / (i1 - s + 1); });
+  return R;
+}
+function wf(net) {
+  const base = M.amt * M.base * M.days / 365, exc = Math.max(net - base, 0), c1 = Math.min(net, base), c2 = exc * M.csh, mgr = exc * (1 - M.csh), client = c1 + c2, cum = client / M.amt;
+  return {net, base, exc, c1, c2, mgr, client, fAnn: net / M.amt * 365 / M.days, cAnn: cum * 365 / M.days, cCmp: Math.pow(1 + cum, 365 / M.days) - 1, buf: net - base};
+}
+
+// ---------- KPI ----------
+function kpis(R) {
+  const W = R.W, d = (a, b) => R.scenOn ? `<br><span class="sub">엑셀 Base ${pc(b)} → ${bp(a - b)}</span>` : '';
+  const firm = (-R.feeT + W.mgr) / M.amt * 365 / M.days;
+  const live = R.deals.filter(e => e.live && e.amt > 0), fixed = live.filter(e => !e.und).reduce((s, e) => s + e.amt, 0);
+  const mmf0 = V.mmf0, hold = HOLD.reduce((s, a) => s + a.eval, 0), all = mmf0 + hold + fixed + R.undAmt;
+  const issues = [['NAV 검증', V.k_val !== '정상'], ['자산 조건 이상', V.k_asset > 0], ['기준일 일치', V.k_cut !== '정상'], ['자금 부족', R.neg > 0]].filter(x => x[1]);
+  return `<section class="kpis">
+  <div class="kpi"><span class="lab">기대수익률 (Gross, 연)${R.scenOn ? ' · 시나리오' : ''}</span><b>${pc(R.gross)}</b>
+   <small>보수 차감 후 ${pc(W.fAnn)} · 순손익 ${won(W.net)}<br>실적 ${won(V.act)} + 추정 ${won(W.net - V.act)}${d(W.fAnn, R.W0.fAnn)}</small></div>
+  <div class="kpi ${W.cAnn < M.base ? 'alert' : ''}"><span class="lab">고객 수익률 (연, 단리)</span><b class="${W.cAnn < M.base ? 'badb' : ''}">${pc(W.cAnn)}</b>
+   <small>우선 ${pc(M.base)} · 초과분 고객 ${pc(M.csh, 0)}<br>당사 ${pc(firm)} (보수 + 성과보수 ${won(W.mgr)})<br>복리 ${pc(W.cCmp)} · 4% 유지 여력 ${won(W.buf)}${d(W.cAnn, R.W0.cAnn)}</small></div>
+  <div class="kpi"><span class="lab">확정 비중 (MMF 포함)</span><b>${pc((all - R.undAmt) / all, 0)}</b>
+   <small><span class="c-mmf">MMF·예금 ${won(mmf0)}</span> · <span class="c-ok">기준일 보유 ${won(hold)}</span><br><span class="c-rmsc">${SER} 확정 ${won(fixed)}</span> · <span class="c-need">금리 미정 ${won(R.undAmt)}</span></small>
+   <div class="stack"><i class="mmfseg" style="width:${mmf0 / all * 100}%"></i><i class="ok" style="width:${hold / all * 100}%"></i><i class="rmsc" style="width:${fixed / all * 100}%"></i><i class="need" style="width:${R.undAmt / all * 100}%"></i></div></div>
+  <div class="kpi alert"><span class="lab">추가 진행 필요</span>
+   <div class="two"><div><em>금리 확정 필요</em><b>${won(R.undAmt)}</b></div><div><em>버퍼 대비 최저 부족</em><b>${won(Math.max(0, M.buf - R.lmin))}</b></div></div>
+   <small>${R.und.map(e => esc(e.deal) + ' ' + won(e.amt)).join('<br>')}${R.und.length ? '<br>' : ''}${md(R.ldt)} MMF·예금 ${won(R.lmin)} · 버퍼 미달 ${R.below}일</small></div>
+  <div class="kpi ${issues.length ? 'alert' : ''}"><span class="lab">모델 · 원천 점검</span><b class="${issues.length ? 'badb' : ''}">${issues.length ? '확인 필요' : '정상'}</b>
+   <small>NAV 검증 ${V.k_val === '정상' ? '<span class="good">정상</span>' : '<span class="bad">확인</span>'} · 기준일 ${V.k_cut === '정상' ? '<span class="good">일치</span>' : '<span class="bad">불일치</span>'}<br>자금 부족 ${R.neg ? `<span class="bad">${R.neg}일</span>` : '<span class="good">없음</span>'} · 자산 조건 이상 ${V.k_asset}건<br><span class="sub">배분 제외 ${V.k_skip}건(기준일 이전) · 기반영 ${V.k_auto}건</span></small></div>
+ </section>`;
+}
+
+// ---------- 배분 현황 ----------
+const TYPE_COL = {'대출': '#0057B8', 'CP': '#6CA6E8', '수익증권': '#00A86B', '유동성펀드': '#9CC3EE', '채권': '#B9C0CB', '주식': '#B9C0CB', '신규': '#0057B8', 'MMF': '#EEF1F5'};
+const DARK = new Set(['#0057B8', '#00A86B']);
+function layout(R) {
+  const QQ = Q.filter(q => q.b > M.cut), cutT = T(M.cut);
+  const rows = HOLD.filter(a => a.eval > 0.05).map(a => ({name: a.name, type: a.cls, rate: a.rate, start: M.cut, end: a.end || M.sale, amt: a.principal, st: '보유', cls: 'ok'}))
+    .concat(R.deals.filter(e => e.live && e.amt > 0).map(e => ({name: e.deal, type: '신규', rate: e.r1, start: e.date, end: e.end, amt: e.amt, st: e.und ? '금리 미정' : SER + ' 예정', cls: e.und ? 'need' : 'rmsc', und: e.und})));
+  let h = `<table class="lay"><tr><th class="l">구분</th><th>진행</th><th>기대수익률</th><th>비중</th><th>금액(억)</th><th>시작</th><th>종료</th>${QQ.map(q => `<th>${q.lab}<br><span class="sub">${q.a.slice(2, 7).replace('-', '.')}</span></th>`).join('')}</tr>`;
+  rows.forEach(a => {
+    h += `<tr><td class="l">${esc(a.name)}</td><td><span class="chip ${a.cls}">${a.st}</span></td><td class="k">${a.und ? '미정' : a.rate == null ? '-' : pc(a.rate, 1)}</td><td>${pc(a.amt / V.nav0, 1)}</td><td class="k">${ek(a.amt)}</td><td>${ymd(a.start)}</td><td>${ymd(a.end)}</td>`;
+    QQ.forEach(q => { const s0 = Math.max(T(q.a), T(a.start), cutT), e0 = Math.min(T(q.b), T(a.end));
+      const len = T(q.b) - Math.max(T(q.a), cutT) + DAY, inA = (e0 - s0 + DAY) / len >= 0.5;
+      const col = a.und && inA ? '#FDE0E5' : inA ? (TYPE_COL[a.type] || '#0057B8') : TYPE_COL.MMF;
+      const fg = a.und && inA ? '#E4002B' : DARK.has(col) ? '#fff' : inA ? '#1F2A44' : '#7A8696';
+      h += `<td class="bar" style="background:${col};color:${fg};${inA ? 'font-weight:700' : ''}">${inA ? (a.und ? '미정' : a.rate == null ? '·' : pc(a.rate, 1)) : '·'}</td>`; });
+    h += '</tr>';
+  });
+  h += `<tr class="gross"><td class="l" style="background:var(--navy);color:#fff">펀드 수익률 (연환산, 보수 전)</td><td></td><td>${pc(R.gross)}</td><td>100%</td><td>${ek(V.nav0)}</td><td></td><td></td>${QQ.map(q => { const v = R.qret[Q.indexOf(q)]; return `<td>${v == null ? '-' : pc(v, 1)}</td>`; }).join('')}</tr></table>`;
+  return h + `<div class="legend" style="margin-top:6px">${[['대출', '대출'], ['CP', 'CP·전단채'], ['수익증권', '사모대출 펀드'], ['유동성펀드', 'PIMCO(유동성)'], ['채권', 'CB·채권']].map(([k, l]) => `<span><i style="background:${TYPE_COL[k]}"></i>${l}</span>`).join('')}<span><i style="background:#FDE0E5;border:1px solid #E4002B"></i>금리 미정</span><span><i style="background:#EEF1F5;border:1px solid #C9D1DC"></i>편입 전·종료 후</span><span class="sub">구간은 기준일(${md(M.cut)}) 이후. 분기 수익률 = (수익 + 평가변동 + 재투자) ÷ 분기 초 NAV 연환산</span></div>`;
+}
+function monthsList() {
+  const out = []; let d = new Date(T(M.cut)); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+  while (d.getTime() <= T(M.matdt)) { const e = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0); out.push({m0: d.getTime(), t: e, lab: (d.getUTCMonth() + 1) + '월', y: d.getUTCFullYear()}); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)); }
+  return out;
+}
+function gantt(R) {
+  const MS = monthsList(), sale = T(M.sale);
+  const hc = m => (sale >= m.m0 && sale <= m.t ? ' drawc' : '') + (m.lab === '1월' ? ' mon' : '');
+  let h = `<table class="gantt"><tr><th class="l">구분 (금액 · 실행~종료)</th>${MS.map((m, i) => `<th class="${hc(m)}">${m.lab === '1월' || i === 0 ? m.y + '<br>' : ''}${m.lab}${sale >= m.m0 && sale <= m.t ? '<em>매각</em>' : ''}</th>`).join('')}</tr>`;
+  const bar = (label, sub, a, e, cls, txt) => { let r = `<tr><td class="l">${label}<span class="gsub">${sub}</span></td>`;
+    MS.forEach((m, i) => { const on = a <= m.t && e > m.m0, first = on && !(i > 0 && a <= MS[i - 1].t && e > MS[i - 1].m0); r += `<td class="g${hc(m)}${on ? ' ' + cls : ''}">${first ? txt : ''}</td>`; }); return r + '</tr>'; };
+  h += `<tr class="gsec"><td class="l" colspan="${MS.length + 1}">${SER} 배분계획 (예정)</td></tr>`;
+  R.deals.filter(e => e.live).forEach(e => {
+    const cls = e.amt < 0 ? 'a-mz' : e.und ? 'a-need' : e.funding === 'PIMCO' ? 'a-mk' : 'a-ia';
+    h += bar(`<span class="chip ${e.und ? 'need' : 'ok'}">${e.und ? '미정' : '예정'}</span> ${esc(e.deal)}`, `${ek(e.amt)}억 · ${e.funding} 재원 · ${e.amt < 0 ? '상환' : e.und ? '금리 미정' : pc(e.r1, 2)} · ${md(e.date)}~${md(e.end)}`, T(e.date), T(e.end) + DAY, cls, won(e.amt));
+  });
+  h += `<tr class="gsec"><td class="l" colspan="${MS.length + 1}">기존 자산 만기 (매각일 전 회수 → MMF)</td></tr>`;
+  HOLD.filter(a => a.end && T(a.end) < sale && T(a.end) > T(M.cut)).forEach(a => h += bar(esc(a.name), `${ek(a.principal)}억 · ${md(a.end)} 만기`, T(a.end), T(a.end) + DAY, 'a-mz', won(a.principal)));
+  return h + '</table>';
+}
+function board(R) {
+  let t = `<tr><th class="l">딜명 (S3~G2 배분 ${SER} 열)</th><th>원천행</th><th>상태</th><th>재원</th><th>실행일</th><th>종료일</th><th>금액(억)</th><th>수익률</th><th>일수</th><th>추정 수익</th><th>PIMCO 재원 비용</th></tr>`;
+  R.deals.forEach(e => {
+    const off = !e.live, rate = e.amt < 0 || e.r1 == null ? '-' : e.und ? '<span class="bad">미정</span>' : pc(e.r1, 2) + (e.r1 !== e.r0 ? ' <span class="chip rev">시나리오</span>' : '');
+    const st = e.status.replace('(원천 반영)', '').replace('(만기 반영)', '');
+    t += `<tr class="${off ? 'gidle' : ''}"><td class="l">${esc(e.deal)}</td><td>${e.row}</td><td><span class="chip ${off ? 'mute' : 'ok'}">${esc(st)}</span></td><td>${esc(e.funding)}</td><td>${md(e.date)}</td><td>${e.end ? md(e.end) : '-'}</td><td class="n ${e.amt < 0 ? 'bad' : ''}">${ek(e.amt)}</td><td class="n">${rate}</td><td class="n">${off ? '-' : e.days}</td><td class="n b">${ek(e.est_inc + e.dI)}</td><td class="n ${e.pimco_cost < 0 ? 'bad' : ''}">${ek(e.pimco_cost)}</td></tr>`;
+  });
+  const lv = R.deals.filter(e => e.live);
+  t += `<tr class="tot"><td class="l">계 (예정분)</td><td colspan="5"></td><td class="n">${ek(lv.reduce((s, e) => s + e.amt, 0))}</td><td colspan="2"></td><td class="n">${ek(lv.reduce((s, e) => s + e.est_inc + e.dI, 0))}</td><td class="n">${ek(lv.reduce((s, e) => s + e.pimco_cost, 0))}</td></tr>`;
+  const pUse = R.deals.filter(e => e.live && e.funding === 'PIMCO').reduce((s, e) => s + e.amt, 0);
+  return `<section class="card"><h2>배분 현황 <small>기준일 ${esc(M.cut)} 보유자산 + ${SER} 배분계획 · 편입 전·종료 후는 MMF·예금(재투자 ${pc(R.rr1, 2)}) · 이후 모두 추정</small></h2>
+  <div class="scroll">${layout(R)}</div>
+  <h3>${SER} 배분계획</h3><div class="scroll"><table class="inc">${t}</table></div>
+  <div class="muted">추정 수익 = 금액 × 수익률 × 실행일→MIN(종료일, 매각일 ${md(M.sale)})/365. 기준일 이전 날짜 행은 '실행완료', 보유자산 만기와 겹치는 상환 행은 '기반영'으로 계산에서 제외. PIMCO 재원 딜은 MMF 대신 PIMCO 수익(연 ${pc(V.prate, 1)})을 포기한 것으로 계산.</div>
+  ${pUse > LIQF0 + 0.05 ? `<div class="warnl">PIMCO 재원 배분액 ${ek(pUse)}억이 기준일 보유 PIMCO ${ek(LIQF0)}억보다 ${ek(pUse - LIQF0)}억 많습니다. 금액을 조정하거나 일부를 MMF 재원으로 바꿔 주세요.</div>` : ''}
+  <h3>자금 운용 일정 (월 단위)</h3>
+  <div class="legend"><span><i class="a-ia"></i>확정 신규 (MMF 재원)</span><span><i class="a-mk"></i>PIMCO 재원</span><span><i class="a-need"></i>금리 미정</span><span><i class="a-mz"></i>상환·만기 회수</span><span><i class="drawl"></i>매각일</span></div>
+  <div class="scroll">${gantt(R)}</div>
+  ${liq(R)}</section>`;
+}
+
+// ---------- 유동성 · NAV ----------
+const LQC = {mmf: '#2E7BD6', pim: '#00A86B'};
+function rng(R) {
+  const all = D.map((o, i) => ({i, date: o.date, mmf: R.mmf[i], pim: R.pim[i], nav: R.nav[i]})), sale = T(M.sale);
+  if (LQR === 'pre') return all.filter(o => T(o.date) < sale);
+  if (LQR === '3m') return all.filter(o => T(o.date) <= T(M.cut) + 92 * DAY);
+  return all;
+}
+function events(R, date) {
+  const ev = [];
+  R.deals.filter(e => e.live && e.date === date).forEach(e => ev.push(`${e.amt < 0 ? '회수' : '실행'} ${sg(-e.amt)}  ${e.deal}${e.funding === 'PIMCO' ? ' (PIMCO 재원)' : ''}`));
+  R.deals.filter(e => e.live && e.amt > 0 && e.end === date && e.end !== M.sale).forEach(e => ev.push(`종료 회수 ${sg(e.amt)}  ${e.deal}`));
+  HOLD.filter(a => a.end === date && date !== M.sale).forEach(a => ev.push(`만기 회수 ${sg(a.end_cash)}  ${a.name}`));
+  (R.evNotes[date] || []).forEach(([n, v]) => ev.push(`수기 조정 ${sg(v)}  ${n}`));
+  if (date === M.sale) ev.push('전 자산 매각 (현금화)');
+  return ev;
+}
+function liq(R) {
+  const seg = [['pre', '매각 전 (~' + md(M.sale) + ')'], ['3m', '향후 3개월'], ['all', '전체 (~' + md(M.matdt) + ')']].map(([k, l]) => `<button class="seg ${LQR === k ? 'on' : ''}" data-lqr="${k}">${l}</button>`).join('');
+  const negP = R.pim.some(v => v < -0.05);
+  return `<div id="liq"><h3 class="hseg">드라이파우더 · NAV 추이 (일 단위, 억원) <span class="segs">${seg}<button class="seg ${LQT ? 'on' : ''}" id="lqt">표 보기</button></span></h3>
+  <h3>MMF·예금 · 유동성펀드(PIMCO) 잔액</h3>
+  <div class="legend"><span><i style="background:${LQC.mmf}"></i>MMF·예금</span><span><i style="background:${LQC.pim}"></i>유동성펀드 (PIMCO 등)</span><span><i class="refk"></i>현금 버퍼 (${won(M.buf)})</span><span><i class="evk"></i>배분 실행·만기·수기 조정·매각</span></div>
+  <div class="scroll lqwrap">${LQT ? liqTable(R) : '<svg id="lqsvg" class="ch" viewBox="0 0 1000 300" role="img" aria-label="일별 드라이파우더 누적 영역 차트"></svg><div id="lqtip" class="lqtip" hidden></div>'}</div>
+  ${negP ? `<div class="warnl">유동성펀드 잔액이 음수인 구간이 있습니다(PIMCO 재원 배분 초과). 차트에는 0으로 그리고, 표·툴팁에는 실제 값을 표시합니다.</div>` : ''}
+  <h3>추정 기준가 (보수 차감 후 NAV ÷ 설정금액 × 1,000)</h3>
+  <div class="scroll lqwrap"><svg id="navsvg" class="ch" viewBox="0 0 1000 220" role="img" aria-label="일별 추정 기준가 선 차트"></svg><div id="navtip" class="lqtip" hidden></div></div>
+  <div class="muted">수익은 발생일에 현금 유입으로 가정. 재투자 = 전일 MMF·예금 × 재투자 금리 ÷ 365, 보수 = [전일 NAV + 당일 수익] × 보수율 ${pc(M.fee, 3)} ÷ 365, 기타보수 일평균 ${(V.othd * 100).toFixed(1)}백만원. ${R.scenOn ? '<b>시나리오 반영: 수기 조정값은 해당 날짜에 NAV·현금으로 들어가고, 재투자·보수는 일별로 다시 계산했습니다.</b>' : ''}</div></div>`;
+}
+function liqTable(R) {
+  const Dr = rng(R), rows = Dr.filter((o, k) => k === 0 || k === Dr.length - 1 || new Date(T(o.date) + DAY).getUTCDate() === 1);
+  return `<table class="mini"><tr><th class="l">일자</th><th>MMF·예금</th><th>유동성펀드</th><th>드라이파우더</th><th>버퍼 대비</th><th>NAV</th><th>기준가</th></tr>${rows.map(o => { const g = o.mmf - M.buf;
+    return `<tr><td class="l">${o.date}</td><td class="n">${ek(o.mmf)}</td><td class="n ${o.pim < 0 ? 'bad' : ''}">${ek(o.pim)}</td><td class="n b">${ek(o.mmf + o.pim)}</td><td class="n ${g < 0 ? 'bad' : ''}">${sg(g)}</td><td class="n">${ek(o.nav)}</td><td class="n">${(o.nav / M.amt * 1000).toFixed(2)}</td></tr>`; }).join('')}</table>`;
+}
+function axisY(lo, hi, step, Y, l, r, W) { let h = ''; for (let v = lo; v <= hi + 1e-9; v += step) h += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E7ED"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${(+v.toFixed(2)).toLocaleString('ko-KR')}</text>`; return h; }
+function xticks(Dr, X, yb, H) { let h = ''; Dr.forEach((o, i) => { const dt = new Date(T(o.date)); if (dt.getUTCDate() === 1 || (i === 0 && dt.getUTCDate() <= 12)) h += `<line x1="${X(i)}" x2="${X(i)}" y1="${yb}" y2="${yb + 4}" stroke="#C9D1DC"/><text x="${X(i)}" y="${H - 6}" text-anchor="middle" class="ax">${dt.getUTCMonth() === 0 || i === 0 ? dt.getUTCFullYear() % 100 + '.' : ''}${dt.getUTCMonth() + 1}월</text>`; }); return h; }
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function hover(svg, tip, n, X, W, l, pw, fill) {
+  const hit = svg.querySelector('.hit'), xl = svg.querySelector('.xl'); let cur = -1;
+  const show = i => { i = Math.max(0, Math.min(n - 1, i)); cur = i; xl.setAttribute('x1', X(i)); xl.setAttribute('x2', X(i)); xl.setAttribute('visibility', 'visible'); tip.textContent = ''; fill(i, tip); tip.hidden = false;
+    const box = svg.getBoundingClientRect(), px = X(i) / W * box.width, tw = tip.offsetWidth; tip.style.left = Math.min(box.width - tw - 4, Math.max(4, px + 12 + tw > box.width ? px - tw - 12 : px + 12)) + 'px'; tip.style.top = '8px'; };
+  const idx = ev => { const box = svg.getBoundingClientRect(); return Math.round(((ev.clientX - box.left) / box.width * W - l) / pw * (n - 1)); };
+  const hide = () => { tip.hidden = true; xl.setAttribute('visibility', 'hidden'); };
+  hit.addEventListener('pointermove', ev => show(idx(ev))); hit.addEventListener('pointerleave', hide);
+  hit.addEventListener('focus', () => show(cur < 0 ? 0 : cur)); hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { show(cur + (ev.shiftKey ? 7 : 1)); ev.preventDefault(); } if (ev.key === 'ArrowLeft') { show(cur - (ev.shiftKey ? 7 : 1)); ev.preventDefault(); } });
+}
+function drawLiq(R) {
+  const svg = document.getElementById('lqsvg'); if (!svg) return;
+  const Dr = rng(R), n = Dr.length, W = 1000, H = 300, l = 58, r = 110, t = 12, b = 26, pw = W - l - r, ph = H - t - b, bf = M.buf;
+  const mm = o => Math.max(0, o.mmf), pp = o => Math.max(0, o.pim), tot = o => mm(o) + pp(o);
+  const raw = Math.max(bf, ...Dr.map(tot)) * 1.08, step = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].find(s => raw / s <= 6) || 5000, ymax = Math.ceil(raw / step) * step;
+  const X = i => l + (n > 1 ? i / (n - 1) : 0) * pw, Y = v => t + ph - Math.max(0, v) / ymax * ph;
+  const layers = [['mmf', o => 0, mm], ['pim', mm, tot]];
+  let h = axisY(0, ymax, step, Y, l, r, W) + xticks(Dr, X, t + ph, H);
+  layers.forEach(([k, lo, hi]) => { let p = 'M' + Dr.map((o, i) => X(i).toFixed(1) + ',' + Y(hi(o)).toFixed(1)).join('L'); for (let i = n - 1; i >= 0; i--) p += 'L' + X(i).toFixed(1) + ',' + Y(lo(Dr[i])).toFixed(1);
+    h += `<path d="${p}Z" fill="${LQC[k]}" fill-opacity=".9" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>`; });
+  const last = Dr[n - 1], used = [];
+  [['mmf', 0, mm(last), 'MMF·예금'], ['pim', mm(last), tot(last), '유동성펀드']].forEach(([k, a, c, nm]) => { const y0 = Y(a), y1 = Y(c); if (y0 - y1 >= 24) { const y = (y0 + y1) / 2 + 4; if (!used.some(u => Math.abs(u - y) < 28)) { used.push(y); h += `<text x="${W - r + 6}" y="${y - 6}" class="dl">${nm}</text><text x="${W - r + 6}" y="${y + 8}" class="ax">${Math.round(c - a).toLocaleString('ko-KR')}억</text>`; } } });
+  h += `<line x1="${l}" x2="${W - r}" y1="${Y(bf)}" y2="${Y(bf)}" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - r - 4}" y="${Y(bf) - 5}" text-anchor="end" class="ax halo" style="fill:#1F2A44">현금 버퍼 ${Math.round(bf).toLocaleString('ko-KR')}</text>`;
+  Dr.forEach((o, i) => { if (!i || !events(R, o.date).length) return; const isS = o.date === M.sale, isM = R.evNotes[o.date];
+    const c = isS ? '#E4002B' : isM ? '#E0A100' : '#1F2A44';
+    h += `<line x1="${X(i)}" x2="${X(i)}" y1="${t}" y2="${t + ph}" stroke="${c}" stroke-opacity="${isS || isM ? .85 : .25}" stroke-dasharray="${isS ? '' : '2 3'}"/><path d="M${X(i) - 4},${t + ph + 1}L${X(i) + 4},${t + ph + 1}L${X(i)},${t + ph - 6}Z" fill="${c}"/>`; });
+  h += `<line class="xl" x1="0" x2="0" y1="${t}" y2="${t + ph}" stroke="#1F2A44" visibility="hidden"/><rect class="hit" x="${l}" y="${t}" width="${pw}" height="${ph + b}" fill="transparent" tabindex="0" aria-label="좌우로 움직이면 일자별 잔액, 방향키로도 이동"/>`;
+  svg.innerHTML = h;
+  hover(svg, document.getElementById('lqtip'), n, X, W, l, pw, (i, tip) => { const o = Dr[i];
+    tip.appendChild(mk('div', 'th', o.date + ' · 드라이파우더 ' + won(o.mmf + o.pim)));
+    [['mmf', o.mmf, 'MMF·예금'], ['pim', o.pim, '유동성펀드 (PIMCO 등)']].forEach(([k, v, nm]) => { const rw = mk('div', 'tr'), key = mk('i'); key.style.background = LQC[k]; rw.appendChild(key); rw.appendChild(mk('b', '', ek(v))); rw.appendChild(mk('span', '', nm)); tip.appendChild(rw); });
+    const g = o.mmf - bf; tip.appendChild(mk('div', g < 0 ? 'tw bad' : 'tw', 'MMF·예금 − 현금 버퍼: ' + sg(g) + '억'));
+    const ev = events(R, o.date); if (ev.length) { tip.appendChild(mk('div', 'tf', '당일 현금흐름 이벤트')); ev.slice(0, 7).forEach(x => tip.appendChild(mk('div', 'tfl', x))); if (ev.length > 7) tip.appendChild(mk('div', 'tfl', '외 ' + (ev.length - 7) + '건')); }
+  });
+}
+function drawNav(R) {
+  const svg = document.getElementById('navsvg'); if (!svg) return;
+  const Dr = rng(R), n = Dr.length, W = 1000, H = 220, l = 58, r = 110, t = 14, b = 26, pw = W - l - r, ph = H - t - b;
+  const px = o => o.nav / M.amt * 1000, vals = Dr.map(px), base0 = Dr.map(o => D[o.i].nav / M.amt * 1000);
+  const goal = 1000 * (1 + M.base * M.days / 365);
+  let lo = Math.floor(Math.min(...vals, ...base0) / 5) * 5, hi = Math.ceil(Math.max(...vals, ...base0) / 5) * 5 + 5; if (LQR === 'all') hi = Math.max(hi, Math.ceil(goal / 5) * 5 + 5);
+  const step = (hi - lo) <= 30 ? 5 : (hi - lo) <= 60 ? 10 : 20;
+  const X = i => l + (n > 1 ? i / (n - 1) : 0) * pw, Y = v => t + ph - (v - lo) / (hi - lo) * ph;
+  let h = axisY(lo, hi, step, Y, l, r, W) + xticks(Dr, X, t + ph, H);
+  if (goal >= lo && goal <= hi) h += `<line x1="${l}" x2="${W - r}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#E4002B" stroke-width="1.2" stroke-dasharray="5 4"/><text x="${W - r - 4}" y="${Y(goal) - 5}" text-anchor="end" class="ax halo" style="fill:#E4002B">만기 4% 기준 ${goal.toFixed(0)}</text>`;
+  if (R.scenOn) h += `<path d="M${base0.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="#9AA6B6" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  h += `<path d="M${vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="#002060" stroke-width="2" stroke-linejoin="round"/>`;
+  const lv = vals[n - 1]; h += `<circle cx="${X(n - 1)}" cy="${Y(lv)}" r="4" fill="#002060" stroke="#fff" stroke-width="2"/><text x="${X(n - 1) + 8}" y="${Y(lv) + 4}" class="dl">${lv.toFixed(2)}</text>`;
+  h += `<line class="xl" x1="0" x2="0" y1="${t}" y2="${t + ph}" stroke="#1F2A44" visibility="hidden"/><rect class="hit" x="${l}" y="${t}" width="${pw}" height="${ph + b}" fill="transparent" tabindex="0" aria-label="좌우로 움직이면 일자별 추정 기준가"/>`;
+  svg.innerHTML = h;
+  hover(svg, document.getElementById('navtip'), n, X, W, l, pw, (i, tip) => { const o = Dr[i];
+    tip.appendChild(mk('div', 'th', o.date)); const rw = mk('div', 'tr'), k = mk('i'); k.style.background = '#002060'; rw.appendChild(k); rw.appendChild(mk('b', '', vals[i].toFixed(2))); rw.appendChild(mk('span', '', '추정 기준가' + (R.scenOn ? ' (시나리오)' : ''))); tip.appendChild(rw);
+    if (R.scenOn) tip.appendChild(mk('div', 'tfl', '엑셀 Base ' + base0[i].toFixed(2) + ' · 차이 ' + (vals[i] - base0[i] >= 0 ? '+' : '') + (vals[i] - base0[i]).toFixed(2)));
+    tip.appendChild(mk('div', 'tfl', 'NAV ' + won(o.nav) + ' · 설정 이후 연환산 ' + pc((vals[i] / 1000 - 1) * 365 / Math.max(1, dd(M.setdt, o.date)))));
+  });
+}
+
+// ---------- 수익률 분석 ----------
+function analysis(R) {
+  const so = R.scenOn, yAct = dd(M.setdt, M.cut) / 365, yAll = M.days / 365;
+  const act = {gross: (V.act + M.feeacc) / M.amt / yAct, fee: M.feeacc / M.amt / yAct, net: V.act / M.amt / yAct};
+  const col = (W, gross, feeT) => ({gross, fee: (M.feeacc - feeT - V.oth_t) / M.amt / yAll, net: W.fAnn, h: M.base, perf: W.exc / M.amt / yAll, firm: (M.feeacc - feeT - V.oth_t + W.mgr) / M.amt / yAll, client: W.cAnn});
+  const B = col(R.W0, R.gross0, V.fee_t), Sx = col(R.W, R.gross, R.feeT);
+  const rows = [['기대수익률 (Gross, 보수 차감 전)', 'gross', 1], ['보수 (운용·판매·사무·성과·기타)', 'fee', 0], ['보수 차감 후 (펀드 순수익률)', 'net', 0], ['고객 우선수익률', 'h', 0], ['성과분배대상 (초과수익)', 'perf', 0], ['당사 수익률 (보수 + 성과보수)', 'firm', 1], ['고객 수익률', 'client', 1]];
+  let t = `<tr><th class="l">구분 (연, 단리)</th><th>실적<br>~${md(M.cut)}</th><th>Base<br>만기 (엑셀)</th>${so ? '<th class="adjh">시나리오<br>만기</th>' : ''}</tr>`;
+  rows.forEach(([lab, k, b]) => { const a = act[k]; t += `<tr class="${b ? 'bold' : ''}"><td class="l">${lab}</td><td class="n">${a == null ? (k === 'h' ? pc(M.base) : '-') : pc(a)}</td><td class="n">${pc(B[k])}</td>${so ? `<td class="n adj">${pc(Sx[k])}</td>` : ''}</tr>`; });
+  const parts = []; if (Math.abs(R.sInc) > 1e-6) parts.push(`배분딜 금리 ${sg(R.sInc)}억`); if (Math.abs(R.sEv) > 1e-6) parts.push(`평가·매각 조정 ${sg(R.sEv)}억`); if (Math.abs(R.sRe) > 1e-6) parts.push(`재투자 ${sg(R.sRe)}억`); if (Math.abs(R.sFee) > 1e-6) parts.push(`보수 ${sg(-R.sFee)}억`);
+  // 손익 브리지
+  const br = [['① 실적 손익 (설정~기준일)', V.act, V.act], ['② 보유자산 추정 수익', V.a_inc, V.a_inc], ['③ 평가 변동 (만기 원복·수기 조정)', V.a_ev, R.a_ev], ['④ 배분계획 신규·상환 수익', V.p_inc, R.p_inc], ['⑤ PIMCO 재원 포기 수익', V.p_pim, V.p_pim], ['⑥ MMF·예금 재투자', V.reinv, R.reinv], ['⑦ 보수 (운용·판매·사무)', V.fee_t, R.feeT], ['⑧ 기타보수', V.oth_t, V.oth_t]];
+  let b2 = `<tr><th class="l">손익 구성 (억원)</th><th>Base (엑셀)</th>${so ? '<th class="adjh">시나리오</th><th>차이</th>' : ''}</tr>` + br.map(([l, a, c]) => `<tr><td class="l">${l}</td><td class="n">${ek(a)}</td>${so ? `<td class="n adj">${ek(c)}</td><td class="n ${c - a < -0.05 ? 'bad' : ''}">${Math.abs(c - a) < 0.05 ? '-' : sg(c - a)}</td>` : ''}</tr>`).join('');
+  b2 += `<tr class="tot"><td class="l">총 순손익</td><td class="n">${ek(V.net)}</td>${so ? `<td class="n">${ek(R.net)}</td><td class="n">${sg(R.net - V.net)}</td>` : ''}</tr>`;
+  b2 += `<tr><td class="l">고객 기준수익 · 고객 최종 수익</td><td class="n">${ek(R.W0.base)} · ${ek(R.W0.client)}</td>${so ? `<td class="n adj">${ek(R.W.base)} · ${ek(R.W.client)}</td><td class="n">${sg(R.W.client - R.W0.client)}</td>` : ''}</tr>`;
+  b2 += `<tr><td class="l">운용사 성과보수</td><td class="n">${ek(R.W0.mgr)}</td>${so ? `<td class="n adj">${ek(R.W.mgr)}</td><td class="n">${sg(R.W.mgr - R.W0.mgr)}</td>` : ''}</tr>`;
+  return `<section class="card"><h2>수익률 분석</h2><div class="scroll"><table class="ana">${t}</table></div>
+  <div class="scroll" style="margin-top:10px"><table class="ana">${b2}</table></div>
+  <div class="muted">실적 = As-Is 재무제표 이익잉여금(설정~${M.cut}) 경과일 연환산, 실적 보수는 보수 누적 ${ek(M.feeacc)}억 기준. Base = 엑셀 ${ENG} 엔진 결과(총 순손익 ${won(V.net)}). 기준수익 ${won(R.W0.base)} = 설정 ${won(M.amt)} × ${pc(M.base, 0)} × ${M.days}/365, 초과분 고객 ${pc(M.csh, 0)} : 운용사 ${pc(1 - M.csh, 0)}.${so ? ` 시나리오 = Base에 ${parts.join(', ')}을 더한 값.` : ''}</div></section>`;
+}
+
+// ---------- 수익추정 ----------
+function income(R) {
+  const QQ = Q.filter(q => q.b > M.cut), ix = QQ.map(q => Q.indexOf(q)), sum = a => a.reduce((x, y) => x + y, 0);
+  const keys = Object.keys(R.comp);
+  let t = `<tr><th class="l">구분</th><th>실적<br>~${md(M.cut)}</th>${QQ.map(q => `<th>${q.lab}<br><span class="sub">${q.a.slice(2, 7).replace('-', '.')}</span></th>`).join('')}<th>추정 계</th><th>합계</th></tr>`;
+  keys.forEach((k, j) => { const v = ix.map(i => R.comp[k][i]); const a = k.startsWith('보수') ? -M.feeacc : null;
+    t += `<tr><td class="l">${k}</td><td class="n">${a == null ? '-' : ek(a)}</td>${v.map(x => `<td class="n ${x < -0.05 ? 'bad' : ''}">${ek(x)}</td>`).join('')}<td class="n b">${ek(sum(v))}</td><td class="n b">${ek(sum(v) + (a || 0))}</td></tr>`; });
+  const qn = ix.map(i => keys.reduce((s, k) => s + R.comp[k][i], 0));
+  t += `<tr class="tot"><td class="l">순손익${R.scenOn ? ' (시나리오)' : ' (엑셀 Base)'}</td><td class="n">${ek(V.act)}</td>${qn.map(v => `<td class="n">${ek(v)}</td>`).join('')}<td class="n">${ek(sum(qn))}</td><td class="n">${ek(V.act + sum(qn))}</td></tr>`;
+  t += `<tr class="bold"><td class="l">펀드 수익률 (연환산, 보수 전)</td><td class="n">${pc((V.act + M.feeacc) / M.amt * 365 / dd(M.setdt, M.cut))}</td>${ix.map(i => `<td class="n">${R.qret[i] == null ? '-' : pc(R.qret[i])}</td>`).join('')}<td></td><td class="n">${pc(R.gross)}</td></tr>`;
+  const tb = [['q', '분기별'], ['asset', '자산별 구성'], ['ev', '평가'], ['chk', '점검']].map(([k, l]) => `<button class="seg ${DET === k ? 'on' : ''}" data-det="${k}">${l}</button>`).join('');
+  return `<section class="card"><h2>수익추정 (억원) <span class="segs">${tb}</span></h2>${DET === 'q' ? `<div class="scroll"><table class="inc">${t}</table></div>
+  <div class="muted">실적 = 설정일~기준일 이익잉여금(보수 차감 후, 보수 행은 누적 보수). 분기 = 기준일 다음 날부터 일별 엔진: 보유자산은 종료일까지 일할, 배분딜은 실행일~종료일, PIMCO 포기는 실행일~매각일, 평가변동은 종료일·매각일. 3개월 구간은 설정일(${M.setdt}) 기준.</div>` : detail(R)}</section>`;
+}
+function detail(R) {
+  let t = '', note = '';
+  if (DET === 'asset') {
+    t = `<tr><th class="l">자산</th><th>구분</th><th>투자원금</th><th>총평가</th><th>수익률</th><th>만기</th><th>종료일</th><th>추정 수익</th><th>평가 변동</th><th>종료 현금</th><th>조건 출처</th></tr>`;
+    R.evRows.forEach(a => t += `<tr><td class="l">${esc(a.name)}</td><td>${esc(a.cls)}</td><td class="n">${ek(a.principal)}</td><td class="n">${ek(a.eval)}</td><td class="n">${a.rate == null ? '-' : pc(a.rate)}</td><td>${ymd(a.maturity)}</td><td>${ymd(a.end)}</td><td class="n b">${ek(a.est_inc)}</td><td class="n ${a.chg1 < -0.05 ? 'bad' : ''}">${ek(a.chg1)}</td><td class="n">${ek(a.end_cash + a.d + a.g)}</td><td>${esc(a.origin)}</td></tr>`);
+    const s = k => R.evRows.reduce((x, a) => x + (a[k] || 0), 0);
+    t += `<tr class="tot"><td class="l">합계</td><td></td><td class="n">${ek(s('principal'))}</td><td class="n">${ek(s('eval'))}</td><td colspan="3"></td><td class="n">${ek(s('est_inc'))}</td><td class="n">${ek(s('chg1'))}</td><td class="n">${ek(s('end_cash') + R.sEv - (+SC.lump || 0))}</td><td></td></tr>`;
+    note = '추정 수익: 대출·채권 = 원금 × 수익률 × 기준일→MIN(만기, 매각일)/365, CP = 선수수익 일할 상각, 수익증권 = 원금 × 목표수익률 × 최근 분배일→매각일/365. MMF·MMDA 등 유동성 자산은 재투자로 계산.';
+  } else if (DET === 'ev') {
+    t = `<tr><th class="l">자산</th><th>구분</th><th>현재 평가</th><th>평가계수</th><th>매각시 평가 (Base)</th><th>매각시 평가 (적용)</th><th>전환·매각 손익</th><th>추정 평가변동</th><th>반영일</th></tr>`;
+    R.evRows.forEach(v => t += `<tr><td class="l">${esc(v.name)}</td><td>${esc(v.cls)}</td><td class="n ${v.cur_eval < -0.05 ? 'bad' : ''}">${ek(v.cur_eval)}</td><td class="n">${v.factor == null ? '-' : (+v.factor).toFixed(2)}</td><td class="n">${ek(v.fin)}</td><td class="n ${v.d ? 'b' : ''}">${ek(v.fin1)}</td><td class="n">${ek(v.g)}</td><td class="n b ${v.chg1 < -0.05 ? 'bad' : ''}">${ek(v.chg1)}</td><td>${ymd(v.end)}</td></tr>`);
+    note = '현재 평가(장부−원금 등)는 실적에 이미 포함. 평가계수 0 = 매각일 전 만기로 액면 회수(평가 원복), 1 = 매각 시 평가 그대로 실현. 매각시 평가를 바꾸면 차이만큼 종료일에 손익으로 반영.';
+  } else {
+    const ck = [['NAV 검증 (일별 NAV 증가 = 추정 소계)', V.k_val, V.k_val === '정상' ? 'ok' : 'need', '엑셀 ' + ENG + ' 결과 블록 검증 행'], ['기준일 일치', V.k_cut, V.k_cut === '정상' ? 'ok' : 'need', '8개 호수 중 가장 늦은 원천 기준일(시리즈 시트 B8)과 ' + SER + ' 원천 기준일'], ['자산 조건 이상 (만기·수익률·구분 없음)', V.k_asset + '건', V.k_asset ? 'need' : 'ok', ENG + ' 자산 조건 조정표(143행~)에 입력'], ['주식 배당 미반영', V.k_div + '건', V.k_div ? 'rev' : 'ok', '조정표 수익률에 배당수익률 입력'], ['배분계획 금리 미정', V.k_rate + '건', V.k_rate ? 'rev' : 'ok', 'S3~G2 배분 시트 엔진 보정(BA~BD열) 또는 아래 가정 입력'], ['기준일 이전 날짜로 제외된 배분 행', V.k_skip + '건', V.k_skip ? 'rev' : 'ok', '날짜 오기면 AsIs_설정 보정표에 보정 날짜'], ['기반영(만기 반영) 제외 행', V.k_auto + '건', 'mute', '보유자산 만기와 같은 상환 행'], ['자금 부족 (MMF·예금 음수, 매각 전)', R.neg + '일', R.neg ? 'need' : 'ok', '배분 일정·금액 확인'], ['현금 버퍼 미달 (매각 전)', R.below + '일', R.below ? 'rev' : 'ok', `버퍼 ${won(M.buf)} = 설정금액 × 5%`]];
+    t = `<tr><th class="l">점검</th><th>값</th><th>판정</th><th class="l">조치</th></tr>` + ck.map(([l, v, c, a]) => `<tr><td class="l">${l}</td><td class="n">${esc(v)}</td><td><span class="chip ${c}">${c === 'ok' ? '정상' : c === 'need' ? '확인 필요' : '참고'}</span></td><td style="text-align:left">${a}</td></tr>`).join('');
+    note = '엑셀 ' + ENG + ' 시트 점검 행과 이 화면의 일별 재계산 결과를 함께 보여줍니다.';
+  }
+  return `<div class="scroll"><table class="inc">${t}</table></div><div class="muted">${note}</div>`;
+}
+
+// ---------- 가정 입력 ----------
+function inputs(R) {
+  const num = (path, v, ph, w, pct) => `<input type="number" data-p="${path}" ${pct ? 'data-pct="1"' : ''} value="${v == null ? '' : (pct ? +(v * 100).toFixed(4) : +(+v).toFixed(4))}" placeholder="${ph}" step="${pct ? 0.1 : 1}" class="${v != null && v !== 0 && v !== '' ? 'set' : ''}" style="width:${w}px">`;
+  const ev = R.evRows.filter(a => a.end);
+  const evT = `<tr><th class="l">자산</th><th>구분</th><th>현재 평가<br>(${md(M.cut)})</th><th>평가계수</th><th>Base 매각시 평가</th><th>매각시 평가손익<br>(입력, 억)</th><th>전환·매각 손익<br>(입력, 억)</th><th>추정 평가변동</th><th>반영일</th></tr>` +
+    ev.map(v => `<tr><td class="l">${esc(v.name)}</td><td>${esc(v.cls)}</td><td class="n ${v.cur_eval < -0.05 ? 'bad' : ''}">${ek(v.cur_eval)}</td><td class="n">${v.factor == null ? '-' : (+v.factor).toFixed(2)}</td><td class="n">${ek(v.fin)}</td><td>${num('evv.' + v.no, SC.evv[v.no], v.fin == null ? '' : (+v.fin).toFixed(1), 90)}</td><td>${num('cg.' + v.no, SC.cg[v.no], '0', 90)}</td><td class="n b ${v.chg1 < -0.05 ? 'bad' : ''}">${ek(v.chg1)}</td><td>${ymd(v.end)}</td></tr>`).join('') +
+    `<tr class="tot"><td class="l">합계</td><td></td><td class="n">${ek(ev.reduce((s, v) => s + v.cur_eval, 0))}</td><td></td><td class="n">${ek(ev.reduce((s, v) => s + (v.fin || 0), 0))}</td><td class="n">${ek(ev.reduce((s, v) => s + (v.fin1 || 0), 0))}</td><td class="n">${ek(ev.reduce((s, v) => s + v.g, 0))}</td><td class="n">${ek(ev.reduce((s, v) => s + v.chg1, 0))}</td><td></td></tr>`;
+  const dl = R.deals.filter(e => e.live && e.amt > 0);
+  const dT = `<tr><th class="l">딜</th><th>원천행</th><th>상태</th><th>금액(억)</th><th>기간</th><th>엑셀 금리</th><th>시나리오 금리(%)</th><th>Δ수익(억)</th></tr>` +
+    dl.map(e => `<tr><td class="l">${esc(e.deal)}</td><td>${e.row}</td><td><span class="chip ${e.und ? 'need' : e.tbd ? 'rev' : 'ok'}">${e.tbd ? (e.und ? '금리 미정' : '가정 적용') : '확정'}</span></td><td class="n">${ek(e.amt)}</td><td>${md(e.date)}~${md(e.end)} (${e.days}일)</td><td class="n">${e.tbd ? '미정' : pc(e.r0)}</td><td>${num('rate.' + e.row, SC.rates[e.row], e.tbd ? (SC.drate != null ? (SC.drate * 100).toFixed(2) : '') : (e.r0 * 100).toFixed(2), 80, true)}</td><td class="n ${e.dI < -0.05 ? 'bad' : ''}">${sg(e.dI)}</td></tr>`).join('');
+  return `<section class="card" id="inputs"><h2>가정 입력 <small>노란 칸에 입력하면 아래 결과·차트가 바로 다시 계산됩니다 · 비우면 엑셀 Base</small></h2>
+  <div class="grid">
+   <label>재투자 금리 MMF·MMDA·예금 (%)${num('rr', SC.rr, (M.rr * 100).toFixed(2), 110, true)}</label>
+   <label>매각일 평가 일괄 조정 (억, 손실 −)${num('lump', SC.lump || null, '0', 110)}</label>
+   <label>금리 미정 배분딜 일괄 가정 금리 (%)${num('drate', SC.drate, '0', 110, true)}</label>
+   <label>&nbsp;<button class="btn ghost" id="clr" type="button">시나리오 초기화</button></label>
+  </div>
+  <h3>평가손익 · 전환 후 매각 (자산별, 억원)</h3>
+  <div class="scroll"><table class="edit">${evT}</table></div>
+  <div class="muted">매각시 평가손익 = 종료일(매각일 또는 그 전 만기일)에 실현될 평가손익. 입력값과 Base의 차이만큼 그날 NAV·현금이 늘거나 줄고, 재투자·보수·고객 배분까지 다시 계산됩니다. 전환·매각 손익은 CB 전환 후 매각처럼 평가와 별도로 생기는 손익을 그 자산 종료일에 더합니다.</div>
+  <h3>${SER} 배분딜 금리</h3>
+  <div class="scroll"><table class="edit">${dT}</table></div>
+  ${excelBox(R)}
+  <div class="row"><button class="btn" id="save" type="button">이 상태 저장 (이 브라우저)</button><button class="btn ghost" id="reset" type="button">저장본으로 되돌리기</button><span class="muted" id="sv">${SAVED ? '저장본: ' + esc(SAVED.at) : ''}</span></div></section>`;
+}
+function excelBox(R) {
+  const ln = [];
+  if (SC.lump) ln.push(`${ENG}!F5 = ${SC.lump}  (매각일 평가 일괄 조정, 억)`);
+  if (SC.drate != null) ln.push(`${ENG}!F6 = ${pc(SC.drate)}  (금리 미정 배분딜 가정 금리)`);
+  if (SC.rr != null) ln.push(`${ENG}!B27 = ${pc(SC.rr)}  (재투자 금리 수동 입력)`);
+  R.evRows.forEach(a => { if (a.vIn != null) ln.push(`${ENG}!AF${80 + a.no} = ${a.vIn}  (${a.name} 매각시 평가손익, 억)`); if (a.g) ln.push(`${ENG}!AG${80 + a.no} = ${a.g}  (${a.name} 전환·매각 손익, 억)`); });
+  R.deals.forEach(e => { if (SC.rates[e.row] != null) ln.push(`S3~G2 배분 시트 엔진 보정(BA~BD열): '${e.deal}' · 인출일 ${e.date} · 보정 수익률 ${pc(SC.rates[e.row])}`); });
+  return ln.length ? `<div class="capbox"><b>엑셀(v2 Master)에 옮길 값</b><br>${ln.map(esc).join('<br>')}<span class="gsub">같은 값을 엑셀에 넣으면 원본 모델과 Dash Board 결과표도 같은 결과로 다시 계산됩니다.</span></div>` : '';
+}
+
+// ---------- 렌더 ----------
+function render() {
+  const sx = scrollX, sy = scrollY, fid = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.p;
+  const R = calc();
+  document.getElementById('root').innerHTML = `
+  <header><div><h1>${esc(V.name || '')} (${SER}) 예상수익률${R.scenOn ? '<span class="scnbadge">시나리오 적용 중</span>' : ''}</h1><small>실적 기준일 ${esc(M.cut)} · 전 자산 매각 ${esc(M.sale)} · 원천 ${esc(SRC)} (${ENG}) · 기준일 이후 추정치</small></div><small>설정 ${won(M.amt)} · ${esc(M.setdt)} ~ ${esc(M.matdt)}</small></header>
+  <main>${kpis(R)}${board(R)}${analysis(R)}${income(R)}${inputs(R)}</main>`;
+  bind(); drawLiq(R); drawNav(R); scrollTo(sx, sy);
+  try { parent.postMessage({ asish: document.documentElement.scrollHeight }, '*'); } catch (e) {}
+  if (fid) { const e = document.querySelector(`[data-p="${fid}"]`); if (e) e.focus({preventScroll: true}); }
+}
+function setPath(path, raw, x) {
+  let v = raw === '' ? null : parseFloat(raw); if (v != null && isNaN(v)) v = null; if (v != null && x.dataset.pct) v = v / 100;
+  const [k, id] = path.split('.');
+  if (k === 'rr') SC.rr = v; else if (k === 'lump') SC.lump = v || 0; else if (k === 'drate') SC.drate = v;
+  else if (k === 'rate') { if (v == null) delete SC.rates[id]; else SC.rates[id] = v; }
+  else if (k === 'evv') { if (v == null) delete SC.evv[id]; else SC.evv[id] = v; }
+  else if (k === 'cg') { if (!v) delete SC.cg[id]; else SC.cg[id] = v; }
+}
+function bind() {
+  document.querySelectorAll('[data-p]').forEach(x => x.addEventListener('change', () => { setPath(x.dataset.p, x.value, x); render(); }));
+  document.querySelectorAll('[data-lqr]').forEach(b => b.onclick = () => { LQR = b.dataset.lqr; render(); });
+  document.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { DET = b.dataset.det; render(); });
+  const lqt = document.getElementById('lqt'); if (lqt) lqt.onclick = () => { LQT = !LQT; render(); };
+  document.getElementById('clr').onclick = () => { SC = EMPTY(); render(); };
+  document.getElementById('reset').onclick = () => { SC = SAVED ? Object.assign(EMPTY(), JSON.parse(JSON.stringify(SAVED.sc))) : EMPTY(); render(); };
+  document.getElementById('save').onclick = () => { const sv = document.getElementById('sv');
+    try { const d = new Date(); SAVED = {at: d.toLocaleString('ko-KR'), sc: JSON.parse(JSON.stringify(SC))}; localStorage.setItem(STKEY, JSON.stringify(SAVED)); sv.textContent = '저장했습니다 (' + SAVED.at + ', 이 브라우저에만)'; }
+    catch (e) { sv.textContent = '이 환경에서는 저장할 수 없습니다. 위 "엑셀에 옮길 값"을 기록해 두세요.'; } };
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const R = calc(); drawLiq(R); drawNav(R); }, 150); });
+render();
+try { new ResizeObserver(() => parent.postMessage({ asish: document.documentElement.scrollHeight }, '*')).observe(document.body); } catch (e) {}
+<\/script></body></html>
+</script>
 <script type="text/plain" id="g2tpl"><!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><title>IMA G2 포트폴리오</title><style id="css">:root{
 /* IMA투자부 표준: 네이비 바 + 청록 수치 + 진행상황 색 스트라이프. 요약(지표) → 배분 현황 → 에이전트 → 상세 순 */
@@ -885,6 +1390,77 @@ function rowIncome(a, rk, S) {
   return out;
 }
 
+
+const s2d_ = s => new Date(Math.round((s - 25569) * 864e5)), d2s_ = d => Math.round(d.getTime() / 864e5) + 25569;
+function addM_(s, m) { const d = s2d_(s), day = d.getUTCDate(), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(day, last)); return d2s_(t); }
+// 지급일 목록 (종료일 E 전, 종료일은 따로 지급): cyc 개월 · cycD 일 · anc 첫 지급일(없으면 시작일 + 주기)
+function payDates_(c, E) {
+  const out = [], cyc = c.cyc == null ? 3 : +c.cyc, cycD = +c.cycD || 0;
+  if (cycD > 0) { for (let t = c.anc != null ? c.anc : c.F + cycD, k = 0; t < E && k < 600; t += cycD, k++) if (t > c.F) out.push(t); }
+  else if (cyc > 0) { for (let k = 0; k < 600; k++) { const t = c.anc != null ? addM_(c.anc, cyc * k) : addM_(c.F, cyc * (k + 1)); if (t >= E) break; if (t > c.F) out.push(t); } }
+  return out;
+}
+// 한 다리의 (지급일 기준 받은 현금 − 매일 쌓인 수익) 누적 → out[i] (음수 = 아직 못 받은 이자)
+function legT_(c, d0, N, sale, out) {
+  const w = c.w != null ? c.w : (+c.a || 0) * (+c.r || 0) / 365; if (!w) return;
+  const cl = i => Math.max(0, Math.min(N - 1, i)), E = Math.min(c.Dm, sale), iF = cl(Math.round(c.F - d0)), iE = cl(Math.round(E - d0));
+  if (iE <= iF) return;
+  const P = new Set(payDates_(c, E).map(t => cl(Math.round(t - d0)))); P.add(iE);
+  let acc = 0, paid = 0;
+  for (let i = iF + 1; i <= iE; i++) { acc += w; if (P.has(i)) paid = acc; out[i] += paid - acc; }
+}
+// ---- As-Is 엔진 계산 (부모 화면 sim_asis.js asisRun과 같은 식) ----
+const ser = x => { const v = Date.parse(x); return isNaN(v) ? null : Math.round(v / 864e5) + 25569; };
+let B0c = null; const baseMap = () => B0c || (B0c = (() => { try { const o = {}; JSON.parse(SAVED).assets.forEach(a => o[a.id] = a); return o; } catch (e) { return {}; } })());
+const rkRate = (a, rk) => a[rk] == null || a[rk] === '' ? +a.rate : +a[rk];
+const legOf = (a, r) => ({ a: +a.amt || 0, r: +r || 0, F: ser(a.draw) || ser(S.start), Dm: Math.round(ser(S.start) + (+a.exit || 0) * 365 / 12), src: a.fsrc || 'MMF', cyc: a.cyc, cycD: a.cycD, anc: a.anc });
+const sameLeg = (x, y) => Math.abs(x.a - y.a) < 1e-9 && Math.abs(x.r - y.r) < 1e-12 && x.F === y.F && x.Dm === y.Dm && /^pim/i.test(x.src) === /^pim/i.test(y.src);
+const noMMF = a => isLiq(a) || a.type === 'MMF';
+function asisChanges(rk, held) {   // held = 기표 완료(원장) 행만
+  const out = [], seen = new Set(), B0 = baseMap();
+  const isHeld = a => { const b = B0[a.id]; return !!b && !b.plan; };
+  S.assets.forEach(a => {
+    if (noMMF(a)) return; seen.add(a.id);
+    if (held && !isHeld(a)) return;
+    const b = B0[a.id], cur = legOf(a, rkRate(a, rk)), bl = b ? legOf(b, b.er != null ? b.er : b.rate) : null;
+    if (bl && sameLeg(cur, bl)) return;
+    out.push(cur); if (bl) out.push(Object.assign({}, bl, { a: -bl.a }));
+  });
+  Object.values(B0).forEach(b => { if (!noMMF(b) && !seen.has(b.id) && (!held || !b.plan)) { const bl = legOf(b, b.er != null ? b.er : b.rate); out.push(Object.assign({}, bl, { a: -bl.a })); } });
+  return out;
+}
+function asisFillCh(rk, A) {
+  return S.fills.map(f => {
+    if (f.kind === 'project') { const sl = S.assets.find(x => x.id === f.slot); if (!f.apply || !sl) return null; const L = legOf(sl, 0); return { a: +f.amt || 0, r: (+f.rate || 0) - rkRate(sl, rk), F: L.F, Dm: L.Dm, nf: true, cyc: L.cyc, anc: L.anc }; }
+    return { a: +f.amt || 0, r: +f.rate || 0, F: ser(f.draw), Dm: ser(f.end), src: 'MMF', cyc: 0 };
+  }).filter(c => c && c.a && c.F != null && c.Dm != null);
+}
+function asisCalc(ch) {
+  const X = S.asis, V = X.V, M = X.mmf, N = M.length, inc = new Array(N).fill(0), flow = new Array(N).fill(0);
+  const iAt = s => Math.max(0, Math.min(N - 1, Math.round(s - X.d0))), iS = iAt(X.sale);
+  const TT = X.T0 && X.T0.length === N ? X.T0.slice() : new Array(N).fill(0);
+  ch.forEach(c => { if (c && c.a && c.r) legT_(c, X.d0, N, X.sale, TT); });
+  ch.forEach(c => {
+    if (!c || !c.a) return;
+    const iF = iAt(c.F), iE = iAt(Math.min(c.Dm, X.sale));
+    if (c.r) for (let i = iF + 1; i <= iE; i++) inc[i] += c.a * c.r / 365;
+    if (c.nf) return;
+    if (/^pim/i.test(String(c.src || ''))) { for (let i = iF + 1; i <= iS; i++) inc[i] -= c.a * V.prate / 365; if (iE < iS) { flow[iE] += c.a; flow[iS] -= c.a; } }
+    else { flow[iF] -= c.a; flow[iE] += c.a; }
+  });
+  let dCash = 0, dNav = 0, sFee = 0;
+  for (let i = 1; i < N; i++) {
+    const pB = Math.max(0, M[i - 1]), pS = Math.max(0, M[i - 1] + dCash + TT[i - 1]), dRe = (pS - pB) * V.rr / 365;
+    dCash += inc[i] + flow[i] + dRe;
+    const pre = dNav + inc[i] + dRe, f = pre * V.fee / 365; dNav = pre - f; sFee += f;
+  }
+  const net = V.net + dNav, feeT = V.fee_t - sFee, k = 365 / V.days;
+  const gross = (net + V.feeacc - feeT - V.oth_t) / V.amt * k;
+  const bAmt = V.amt * V.base / k, client = Math.min(net, bAmt) + Math.max(net - bAmt, 0) * V.csh;
+  return { net, gross, netA: net / V.amt * k, client: client / V.amt * k };
+}
+function asisSplit(r) { const perf = Math.max(r.netA - S.hurdle, 0); return { gross: r.gross, net: r.netA, perf, firm: r.gross - r.client, client: r.client }; }
+
 function calc(S) {
   const A = effAssets(S);
   const aum = A.reduce((s, a) => s + a.amt, 0);
@@ -919,6 +1495,13 @@ function calc(S) {
   ['worst', 'rate', 'best'].forEach(rk => {
     scen[rk] = { data: split(tables[rk].gross), adj: split((tables[rk].total + adj) / aum / yrs) };
   });
+  if (S.asis) ['worst', 'rate', 'best'].forEach(rk => {   // As-Is: 엔진 결과 + (지금 표 − 처음 표) 차이를 일별로
+    const ch = asisChanges(rk), fc = asisFillCh(rk, A);
+    scen[rk] = { data: asisSplit(asisCalc(ch)), adj: asisSplit(asisCalc(ch.concat(fc))) };
+  });
+  let held = null;
+  if (S.asis) { const hc = asisChanges('rate', true).concat(S.asis.plan.map(q => Object.assign({}, q, { a: -q.a }))), h = asisCalc(hc), t = asisCalc(asisChanges('rate').concat(asisFillCh('rate', A)));
+    held = Object.assign(asisSplit(h), { netAmt: h.net, dNet: t.net - h.net }); }
   // 진행 현황
   const slots = A.filter(a => a.status === '발굴필요' && !isLiq(a));
   const slotTotal = slots.reduce((s, a) => s + a.amt, 0);
@@ -944,6 +1527,16 @@ function calc(S) {
   // 주 단위 미운용 자금: 모집금액 − 인출된 자산 − MMF − 승인완료 브릿지
   const DD = x => Date.parse(x), WK = 7 * 864e5, st0 = DD(S.start);
   const live = (a, t) => DD(a.draw) <= t && !(a.exitd && DD(a.exitd) <= t);   // 인출 후 청산(만기·조기상환) 전
+  const dpB = ts => {   // 엑셀 Html 전용 Dry Powder 기준 B(이자·분배금 포함) 그 날짜 값 (일별 6개월, 그 뒤는 월말 값)
+    const P = S.asis && S.asis.dp; if (!P) return null;
+    const ok = x => x !== '' && x != null && isFinite(+x), sr = Math.floor(ts / 864e5) + 25569;
+    let v = null;
+    if (P.d.length && sr <= P.d[P.d.length - 1]) { if (sr < P.d[0]) return ok(P.cur) ? +P.cur : null; P.d.forEach((d, i) => { if (d <= sr && ok(P.v[i])) v = +P.v[i]; }); return v; }
+    if (!P.m || !P.m.length) return null;   // 월별 DP 없음(11-25): 일별 6개월 뒤는 현황판 자체 계산
+    P.m.forEach((d, i) => { if (d <= sr && ok(P.mv[i])) v = +P.mv[i]; });
+    if (v == null && P.d.length) P.d.forEach((d, i) => { if (ok(P.v[i])) v = +P.v[i]; });
+    return v;
+  };
   const mmfBuf = A.filter(a => a.type === 'MMF').reduce((s, a) => s + (a.buf != null ? a.buf : a.amt), 0);
   let last = st0;
   A.forEach(a => { if (DD(a.draw) > last) last = DD(a.draw); });
@@ -959,6 +1552,8 @@ function calc(S) {
     const bOk = S.fills.filter(f => act(f) && CONFIRMED(f.status)).reduce((s, f) => s + f.amt, 0);
     const bRev = S.fills.filter(f => act(f) && !CONFIRMED(f.status)).reduce((s, f) => s + f.amt, 0);
     const cap = (S.raise || aum) - fixedDep - mmf - bOk;          // 발굴필요 자산(프로젝트) 인출 가능 금액
+    const dv = null;   // 원래 정의 유지: 드라이파우더 = 추가 CP 필요 (모집 − 인출 자산 − MMF − 승인 브릿지)
+    if (dv != null) { const sl = A.filter(a => isSlot(a) && live(a, t)).reduce((s, a) => s + a.amt, 0); return { w0, t, deployed, mmf, bOk, bRev, cap: dv - bOk, need: dv - bOk - sl, dp: dv }; }
     return { w0, t, deployed, mmf, bOk, bRev, cap, need: (S.raise || aum) - deployed - mmf - bOk };
   });
   const lastSlotDraw = Math.max(...A.filter(a => a.status === '발굴필요' && !isLiq(a)).map(a => DD(a.draw)).filter(x => !isNaN(x)), st0);
@@ -969,7 +1564,7 @@ function calc(S) {
   const slotAmt = A.filter(a => a.status === '발굴필요' && !isLiq(a)).reduce((s, a) => s + a.amt, 0);
   const capAt = ts => { const fixed = A.filter(a => !isLiq(a) && !(a.status === '발굴필요') && live(a, ts)).reduce((s, a) => s + a.amt, 0);
     const b = S.fills.filter(f => f.kind !== 'project' && CONFIRMED(f.status) && DD(f.draw) <= ts && DD(f.end) > ts).reduce((s, f) => s + f.amt, 0);
-    return (S.raise || aum) - fixed - mmfBuf - b; };
+    const dv = null; return dv != null ? dv - b : (S.raise || aum) - fixed - mmfBuf - b; };
   const capDates = [...new Set(A.filter(a => a.status === '발굴필요' && !isLiq(a)).map(a => a.draw).filter(Boolean))].map(d => ({ date: d, cap: capAt(DD(d)) }));
   const fullCands = [DD(S.start), ...S.fills.map(f => DD(f.end)), ...A.map(a => DD(a.draw))].filter(x => !isNaN(x)).sort((a, b) => a - b);
   const fullTs = fullCands.find(ts => ts >= Math.max(...slotDrawTs, DD(S.start)) && capAt(ts) >= slotAmt - 1e-9);
@@ -977,7 +1572,7 @@ function calc(S) {
   const t0 = Math.max(DD(S.start), DD(S.asOf) || 0);   // 기준일 고정 (파일 기준일과 같은 결과)
   let cpMin = Infinity, cpMinDay = t0;
   for (let ts = t0; ts < t0 + 3 * MS_M; ts += 864e5) { const v = capAt(ts); if (v < cpMin) { cpMin = v; cpMinDay = ts; } }
-  return { A, aum, yrs, tables, weeks, slotAmt, cpMin, cpMinDay, cpFrom: t0, capDates, fullDate: fullTs ? new Date(fullTs).toISOString().slice(0, 10) : null, cpPeak: peak, cpNow, bridgeAdd, projAdd, adj, scen, slotTotal, projAll, projDone,
+  return { A, aum, yrs, tables, weeks, slotAmt, cpMin, cpMinDay, cpFrom: t0, capDates, fullDate: fullTs ? new Date(fullTs).toISOString().slice(0, 10) : null, cpPeak: peak, cpNow, bridgeAdd, projAdd, adj, scen, held, slotTotal, projAll, projDone,
     projNeed: slotTotal - projAll, projNeedStrict: slotTotal - projDone, byStatus, confirmed,
     dur, overIMA, mmfRatio, slotUse, reg };
 }
@@ -1017,9 +1612,9 @@ function kpis(R) {
   const allOk = g.corpOk && g.reOk && g.gapOk;
   return `<section class="kpis">
   <div class="kpi"><span class="lab">기대수익률 (Base)</span><b>${pc(b.adj.gross)}</b>
-   <small>Worst ${pc(w.adj.gross)} · Best ${pc(be.adj.gross)}</small></div>
+   <small>Worst ${pc(w.adj.gross)} · Best ${pc(be.adj.gross)}${R.held ? `<br>기표 완료 ${pc(R.held.gross)} · 기표 예정 ${(b.adj.gross - R.held.gross >= 0 ? '+' : '−') + Math.abs((b.adj.gross - R.held.gross) * 100).toFixed(2)}%p (${(R.held.dNet >= 0 ? '+' : '−') + Math.abs(R.held.dNet).toFixed(1)}억)<br>설정일~만기 연환산 · 원장 기준일 ${esc(S.asis.cut)}` : ''}</small></div>
   <div class="kpi"><span class="lab">고객 수익률 (Base)</span><b>${pc(b.adj.client)}</b>
-   <small>기준 ${pc(S.hurdle)} · 성과보수 ${pc(S.share, 0)}<br>당사 ${pc(b.adj.firm)}<br>Worst ${pc(w.adj.client)} · Best ${pc(be.adj.client)}</small></div>
+   <small>기준 ${pc(S.hurdle)} · 성과보수 ${pc(S.share, 0)}<br>당사 ${pc(b.adj.firm)}<br>Worst ${pc(w.adj.client)} · Best ${pc(be.adj.client)}${R.held ? '<br>기표 완료만 ' + pc(R.held.client) : ''}</small></div>
   <div class="kpi"><span class="lab">확정 비중 (MMF 포함)</span><b>${pc(conf / R.aum, 0)}</b>
    <small class="cl"><span class="c-mmf">MMF ${won(R.mmfRatio * R.aum)}</span> · <span class="c-ok">기표완료 ${won(R.byStatus['기표완료'])}</span> · <span class="c-ok">승인완료 ${won(R.byStatus['승인완료/인출대기'])}</span> · <span class="c-rmsc">RMSC ${won(R.byStatus['RMSC일정확정'])}</span><br><span class="c-rev">검토 중 ${won(R.byStatus['검토 중'])}</span> · <span class="c-need">발굴필요 ${won(R.byStatus['발굴필요'])}</span></small>
    <div class="stack"><i class="mmfseg" style="width:${R.mmfRatio * 100}%"></i>${['기표완료', '승인완료/인출대기', 'RMSC일정확정', '검토 중', '발굴필요'].map(s => `<i class="${ST_CLS[s]}" style="width:${R.byStatus[s] / R.aum * 100}%"></i>`).join('')}</div></div>
@@ -1073,18 +1668,32 @@ function schedule(R) {
       ${lab ? `<em class="s-lab" style="bottom:${px(Math.max(tot + Math.max(need, 0), S.raise)) + 3}px">${lab}</em>` : ''}</div></td>`;
   });
   h += '</tr>';
-  h += sumRow(`프로젝트 인출 가능 금액 (억)`, w => w.cap, 'gcap');
-  h += sumRow(`드라이파우더 = 추가 CP 필요 (억)`, w => w.need, 'gneed');
+  if (false) { h += sumRow(`Dry Powder 기준 B (엑셀, 이자·분배금 포함)`, w => w.dp, 'gcap'); h += sumRow(`프로젝트 인출 가능 금액 = 기준 B − 승인 브릿지 (억)`, w => w.cap, 'gcap'); h += sumRow(`추가 발굴 인출 후 남는 금액 (억)`, w => w.need, 'gneed'); }
+  else { h += sumRow(`프로젝트 인출 가능 금액 (억)`, w => w.cap, 'gcap');
+  h += sumRow(`드라이파우더 = 추가 CP 필요 (억)`, w => w.need, 'gneed'); }
   return h + '</table>';
+}
+const offTbl = a => noMMF(a) || a.status === '발굴필요';   // 배분 현황 표에서 빼는 행 (계산에는 포함)
+function liqBox(R) {   // 유동성 요약 (배분 현황 표에서는 뺌, 운용규모·비중·규제 비율 계산에는 포함)
+  const L = S.asis && S.asis.liq; if (!L) return '';
+  const k = v => (+v || 0).toLocaleString('ko-KR', { maximumFractionDigits: 0 }) + '억';
+  const over = Math.max(0, L.mmfPlan - L.mmf0 - L.xfer), pover = Math.max(0, L.pimPlan - L.pim0);
+  return `<div class="capbox" style="margin:0 0 10px"><b>유동성</b> <span class="gsub" style="display:inline">(배분 현황 표에서는 빼고, 운용규모·비중·규제 비율 계산에는 포함)</span><br>` +
+    `MMF·MMDA 원장 기준일(${esc(S.asis.cut)}) 잔액 <b>${k(L.mmf0)}</b> · 유동성펀드 PIMCO 원금 <b>${k(L.pim0)}</b>` + (L.xfer ? ` · PIMCO → MMF 이동 ${k(L.xfer)}` : '') + `<br>` +
+    `기표 예정 딜 재원: MMF ${k(L.mmfPlan)}` + (over > 0.5 ? ` (이 중 <b>${k(over)}</b>은 기준일 잔액을 넘어 만기·상환 회수금으로 충당)` : '') + ` · PIMCO ${k(L.pimPlan)}` + (pover > 0.5 ? ` (이 중 ${k(pover)}은 회수금으로 충당)` : '') + `<br>` +
+    `엑셀 엔진 일별 계산 MMF·예금 최저 <b>${k(L.lmin)}</b>${L.ldt ? ' (' + esc(L.ldt) + ')' : ''}` + (isFinite(+L.lbelow) && +L.lbelow > 0 ? ` · 현금 버퍼 ${k(L.buf)} 아래 ${+L.lbelow}일` : '') +
+    (() => { const sl = R.A.filter(a => a.status === '발굴필요' && !noMMF(a)); if (!sl.length) return '';
+      const ksl = sl.reduce((x, a) => x + a.amt, 0);
+      return `<br><b>추가 발굴</b> <span class="gsub" style="display:inline">(표에서 빼고 계산에는 포함)</span> ${sl.length}건 ${k(ksl)}: ` + sl.map(a => `${esc(a.name)} ${k(a.amt)}(${esc(String(a.draw).slice(5))} 인출, ${pc(a.rate, 1)})`).join(' · '); })() + `</div>`;
 }
 function board(R) {
   const slots = R.A.filter(a => a.status === '발굴필요' && !isLiq(a));
   const caps = R.capDates.map(c => { const v = Math.max(0, Math.min(c.cap, R.slotAmt)); const due = slots.filter(a => a.draw === c.date);
     return `${md(Date.parse(c.date))} 인출 예정 ${due.map(a => esc(a.name.replace(/ \(.*\)/, '')) + ' ' + won(a.amt)).join(' + ')} 중 <b>${won(v)}</b>까지 인출 가능${v < R.slotAmt ? ` (승인완료 브릿지 ${won(R.slotAmt - v)} 미상환)` : ''}`; });
-  const note = `<div class="capbox"><b>프로젝트 인출 가능 금액</b> · 추가 발굴 ${won(R.slotAmt)} 기준<br>${caps.join('<br>')}${R.fullDate ? `<br>${md(Date.parse(R.fullDate))}부터 ${won(R.slotAmt)} 전액 인출 가능` : ''}<span class="gsub">브릿지는 특정 자리에 묶지 않고 펀드 미운용 자금을 굴리는 것으로 봅니다. 인출 가능 금액 = 모집 − 확정·검토 중 자산 − 유동성 MMF − 상환 전 승인완료 브릿지.</span></div>`;
+  const note = `<div class="capbox"><b>프로젝트 인출 가능 금액</b> · 추가 발굴 ${won(R.slotAmt)} 기준<br>${caps.join('<br>')}${R.fullDate ? `<br>${md(Date.parse(R.fullDate))}부터 ${won(R.slotAmt)} 전액 인출 가능` : ''}<span class="gsub">브릿지는 특정 자리에 묶지 않고 펀드 미운용 자금을 굴리는 것으로 봅니다. ${S.asis ? '인출 가능 금액 = 엑셀 Dry Powder 기준 B(이자·분배금 포함) − 상환 전 승인완료 브릿지.' : '인출 가능 금액 = 모집 − 확정·검토 중 자산 − 유동성 MMF − 상환 전 승인완료 브릿지.'}</span></div>`;
   return `<section class="card"><h2>배분 현황 <small>운용 개시 ${esc(S.start)} 기준 · 기초자산 인출일을 바꾸면 대기·보유기간과 막대가 다시 계산됩니다 · 대기·청산 후는 MMF ${pc(S.mmf, 1)}</small></h2>
-  <div class="scroll">${layout(R)}</div>
-  <h3>자금 운용 일정과 드라이파우더 (주 단위, 각 주 마지막 날 기준)</h3>
+  ${liqBox(R)}<div class="scroll">${layout(R)}</div>
+  <h3>자금 운용 일정과 드라이파우더 (주 단위, 각 주 마지막 날 기준)${S.asis ? ' <small>· 드라이파우더 = 엑셀 Dry Powder 기준 B(예정 딜·이자·분배금 반영, 보수 미반영) — 위 표에서 바꾼 값은 반영 안 됨</small>' : ''}</h3>
   <div class="legend"><span><i class="b-ok"></i>브릿지(승인완료)</span><span><i class="b-rev"></i>브릿지(검토 중)</span><span><i class="a-need"></i>발굴필요 자산</span><span><i class="drawl"></i>프로젝트 인출 주</span><span><i class="s-dep"></i>인출 자산</span><span><i class="s-mmf"></i>유동성 MMF</span><span><i class="needk"></i>드라이파우더</span></div>
   <div class="scroll">${schedule(R)}</div></section>`;
 }
@@ -1093,6 +1702,7 @@ function CONFIRMEDc(s) { return s === '승인완료/인출대기' || s === 'RMSC
 function layout(R) {
   let h = `<table class="lay"><tr><th class="l">구분</th><th>진행</th><th>기대수익률<br>(Base)</th><th>비중</th><th>금액(억)</th><th>인출 전<br>대기</th><th>보유<br>기간</th>${Array.from({ length: NBS() }, (_, i) => `<th class="${i === 0 ? 'b0' : ''}">${mlab(i)}</th>`).join('')}</tr>`;
   R.A.forEach((a, j) => {
+    if (S.asis && offTbl(a)) return;   // 유동성(MMF·PIMCO)·추가 발굴은 표 위 요약으로
     h += `<tr><td class="l">${esc(a.name)}</td><td>${chip(a.status)}</td><td class="k">${pc(a.rate, 1)}</td><td>${pc(a.amt / R.aum, 1)}</td><td class="k">${(+a.amt).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</td><td>${isLiq(a) ? '0M' : mo(a.wait)}</td><td>${mo(a.hold)}</td>`;
     const exitB = Math.max(0, Math.ceil((a.wait + a.hold) / 3 - 1e-9) - 1);
     let i = 0;
@@ -1113,7 +1723,7 @@ function layout(R) {
     }
     h += '</tr>';
   });
-  h += `<tr class="gross"><td class="l">계 / Gross 수익률 (연환산)</td><td></td><td>${pc(R.tables.rate.gross)}</td><td>100.0%</td><td>${R.aum.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</td><td></td><td></td>${R.tables.rate.tot.map((v, i) => `<td class="${i === 0 ? 'b0' : ''}">${pc(v / R.aum * 12 / Math.max(1e-9, BEND(i) - i * 3), 1)}</td>`).join('')}</tr></table>`;
+  h += `<tr class="gross"><td class="l">${S.asis ? '딜 계 (유동성·추가 발굴 제외) / 남은 기간 수익률 (연환산, 참고)' : '계 / Gross 수익률 (연환산)'}</td><td></td><td>${pc(R.tables.rate.gross)}</td><td>${S.asis ? pc(R.A.filter(a => !offTbl(a)).reduce((x, a) => x + a.amt, 0) / R.aum, 1) : '100.0%'}</td><td>${(S.asis ? R.A.filter(a => !offTbl(a)).reduce((x, a) => x + a.amt, 0) : R.aum).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</td><td></td><td></td>${R.tables.rate.tot.map((v, i) => `<td class="${i === 0 ? 'b0' : ''}">${pc(v / R.aum * 12 / Math.max(1e-9, BEND(i) - i * 3), 1)}</td>`).join('')}</tr></table>`;
   return h;
 }
 
@@ -1135,8 +1745,8 @@ function analysis(R) {
 function income(R) {
   const T = R.tables[TAB];
   let t = `<tr><th class="l">구분</th>${Array.from({ length: NBS() }, (_, i) => `<th>${mlab(i)}</th>`).join('')}<th>계</th></tr>`;
-  R.A.forEach((a, j) => { const r = T.rows[j]; t += `<tr><td class="l">${esc(a.name)}</td>${r.map(v => `<td class="n">${ek(v)}</td>`).join('')}<td class="n b">${ek(r.reduce((x, y) => x + y, 0))}</td></tr>`; });
-  t += `<tr class="tot"><td class="l">계</td>${T.tot.map(v => `<td class="n">${ek(v)}</td>`).join('')}<td class="n">${ek(T.total)}</td></tr>`;
+  R.A.forEach((a, j) => { if (S.asis && noMMF(a)) return; const r = T.rows[j]; t += `<tr><td class="l">${esc(a.name)}</td>${r.map(v => `<td class="n">${ek(v)}</td>`).join('')}<td class="n b">${ek(r.reduce((x, y) => x + y, 0))}</td></tr>`; });
+  t += `<tr class="tot"><td class="l">${S.asis ? '계 (유동성 포함, 참고)' : '계'}</td>${T.tot.map(v => `<td class="n">${ek(v)}</td>`).join('')}<td class="n">${ek(T.total)}</td></tr>`;
   const tb = [['worst', 'Worst'], ['rate', 'Base'], ['best', 'Best']].map(([k, l]) => `<button class="seg ${TAB === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
   return `<section class="card"><h2>수익추정 (억원) <span class="segs">${tb}</span></h2><div class="scroll"><table class="inc">${t}</table></div>
   <div class="muted">Gross ${pc(T.gross)} = 수익 계 ${ek(T.total)}억 ÷ ${won(R.aum)} ÷ ${(+R.yrs).toFixed(2)}년</div></section>`;
@@ -1147,9 +1757,10 @@ function inputs() {
   const num = (v, path, step, w) => `<input type="number" data-p="${path}" value="${v}" step="${step}" style="width:${w || 64}px">`;
   const pct = (v, path) => `<input type="number" data-p="${path}" data-pct="1" value="${+(v * 100).toFixed(3)}" step="0.1" style="width:60px">`;
   const txt = (v, path, w) => `<input type="text" data-p="${path}" value="${esc(v)}" style="width:${w || 150}px">`;
-  const ar = S.assets.map((a, i) => `<tr><td class="l">${txt(a.name, `assets.${i}.name`, 170)}</td><td>${isLiq(a) ? esc(a.type) : `<select data-p="assets.${i}.type">${['인수금융', '신종자본증권', '대출', 'CP', '메자닌', '인프라펀드', '해외펀드'].map(t => `<option value="${t}" ${t === a.type ? 'selected' : ''}>${t === '메자닌' ? '메자닌(EB)' : t}</option>`).join('')}</select>`}</td><td>${isLiq(a) ? '-' : sel(a.status, `assets.${i}.status`)}</td><td>${num(a.amt, `assets.${i}.amt`, 10)}</td><td>${pct(a.rate, `assets.${i}.rate`)}</td><td>${isLiq(a) ? '-' : pct(a.worst, `assets.${i}.worst`)}</td><td>${isLiq(a) ? '-' : pct(a.best, `assets.${i}.best`)}</td><td>${isLiq(a) ? '-' : `<input type="date" data-p="assets.${i}.draw" value="${esc(a.draw)}">`}</td><td>${isLiq(a) ? '-' : `<input type="text" data-p="assets.${i}.mat" value="${esc(a.mat === '' || a.mat == null ? '-' : a.mat)}" style="width:44px" aria-label="${esc(a.name)} 만기(년)">`}</td><td>${isLiq(a) ? (+S.T).toFixed(1) : num(a.exit, `assets.${i}.exit`, 1, 48)}</td><td><select data-p="assets.${i}.cls">${['기업금융', '부동산', '기타'].map(c => `<option ${c === a.cls ? 'selected' : ''}>${c}</option>`).join('')}</select></td><td>${num(a.dur, `assets.${i}.dur`, 0.25, 56)}</td><td>${isLiq(a) ? '' : `<button class="x" data-delasset="${i}" aria-label="${esc(a.name)} 삭제">삭제</button>`}</td></tr>`).join('');
+  const ar = S.assets.map((a, i) => S.asis && noMMF(a) ? '' : `<tr><td class="l">${txt(a.name, `assets.${i}.name`, 170)}</td><td>${isLiq(a) ? esc(a.type) : `<select data-p="assets.${i}.type">${['인수금융', '신종자본증권', '대출', 'CP', '메자닌', '인프라펀드', '해외펀드'].map(t => `<option value="${t}" ${t === a.type ? 'selected' : ''}>${t === '메자닌' ? '메자닌(EB)' : t}</option>`).join('')}</select>`}</td><td>${isLiq(a) ? '-' : sel(a.status, `assets.${i}.status`)}</td><td>${num(a.amt, `assets.${i}.amt`, 10)}</td><td>${pct(a.rate, `assets.${i}.rate`)}</td><td>${isLiq(a) ? '-' : pct(a.worst, `assets.${i}.worst`)}</td><td>${isLiq(a) ? '-' : pct(a.best, `assets.${i}.best`)}</td><td>${isLiq(a) ? '-' : `<input type="date" data-p="assets.${i}.draw" value="${esc(a.draw)}">`}</td><td>${isLiq(a) ? '-' : `<input type="text" data-p="assets.${i}.mat" value="${esc(a.mat === '' || a.mat == null ? '-' : a.mat)}" style="width:44px" aria-label="${esc(a.name)} 만기(년)">`}</td><td>${isLiq(a) ? (+S.T).toFixed(1) : num(a.exit, `assets.${i}.exit`, 1, 48)}</td><td><select data-p="assets.${i}.cls">${['기업금융', '부동산', '기타'].map(c => `<option ${c === a.cls ? 'selected' : ''}>${c}</option>`).join('')}</select></td><td>${num(a.dur, `assets.${i}.dur`, 0.25, 56)}</td><td>${isLiq(a) ? '' : `<button class="x" data-delasset="${i}" aria-label="${esc(a.name)} 삭제">삭제</button>`}</td></tr>`).join('');
   const sumAmt = S.assets.reduce((x, a) => x + (+a.amt || 0), 0), okRaise = Math.abs(sumAmt - S.raise) < 1e-6;
-  const totRow = `<tr class="tot"><td class="l">계</td><td></td><td></td><td class="n">${sumAmt.toLocaleString('ko-KR')}</td><td colspan="9" style="text-align:left">${okRaise ? `<span class="good">모집금액 ${S.raise.toLocaleString('ko-KR')}억과 일치</span>` : `<span class="bad">모집금액 ${S.raise.toLocaleString('ko-KR')}억과 ${(sumAmt - S.raise > 0 ? '+' : '') + (sumAmt - S.raise).toLocaleString('ko-KR')}억 차이</span>`}</td></tr>`;
+  const dealSum = S.assets.filter(a => !noMMF(a)).reduce((x, a) => x + (+a.amt || 0), 0);
+  const totRow = S.asis ? `<tr class="tot"><td class="l">계 (유동성 제외)</td><td></td><td></td><td class="n">${dealSum.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</td><td colspan="9" style="text-align:left"><span class="muted">유동성(MMF·MMDA·PIMCO)은 위 배분 현황의 '유동성' 요약 참고</span></td></tr>` : `<tr class="tot"><td class="l">계</td><td></td><td></td><td class="n">${sumAmt.toLocaleString('ko-KR')}</td><td colspan="9" style="text-align:left">${okRaise ? `<span class="good">모집금액 ${S.raise.toLocaleString('ko-KR')}억과 일치</span>` : `<span class="bad">모집금액 ${S.raise.toLocaleString('ko-KR')}억과 ${(sumAmt - S.raise > 0 ? '+' : '') + (sumAmt - S.raise).toLocaleString('ko-KR')}억 차이</span>`}</td></tr>`;
   const slotOpt = v => `<select data-p="SLOT">${S.assets.filter(a => a.status === '발굴필요' && a.type !== 'MMF').map(a => `<option value="${a.id}" ${a.id === v ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>`;
   const fr = S.fills.map((f, i) => `<tr><td class="l">${txt(f.name, `fills.${i}.name`, 170)}</td><td>${sel(f.status, `fills.${i}.status`)}</td><td>${num(f.amt, `fills.${i}.amt`, 10)}</td><td>${pct(f.rate, `fills.${i}.rate`)}</td><td><input type="date" data-p="fills.${i}.draw" value="${esc(f.draw)}"></td><td><input type="date" data-p="fills.${i}.end" value="${esc(f.end)}"></td><td><button class="x" data-del="${i}" aria-label="${esc(f.name)} 삭제">삭제</button></td></tr>`).join('');
   return `<section class="card"><h2>가정 입력</h2>
@@ -1348,6 +1959,8 @@ const APP = (() => {
     const V = k => sh.v(k);
     const rowsB = [];
     for (let r = 1; r <= sh.lastRow; r++) rowsB.push([r, txt(V('B' + r)), txt(V('C' + r))]);
+    const dheads0 = rowsB.filter(([, b, c]) => b === 'IMA' && c === '만기 M-3').map(x => x[0]);
+    if (dheads0.length === 1) return parseDaily(sh, V, rowsB, dheads0[0]);   // 새 구조 (11-25): 일별 기준 B 표 하나
     const heads = rowsB.filter(([, b, c]) => b === 'IMA' && c === '현금화기준일').map(x => x[0]);
     const dh = rowsB.find(([, b, c]) => b === 'IMA' && c.startsWith('운용금액'));
     if (heads.length < 2 || !dh) throw new Error('Html 전용 시트의 표 머리글(IMA / 현금화기준일 / 운용금액)을 찾지 못했습니다.\n시트 구조가 바뀌었는지 확인해 주세요.');
@@ -1408,6 +2021,42 @@ const APP = (() => {
       if (ddc.length) daily = { dates: ddc.map(c => Math.floor(V(c + rd))), A: dblock(dheads[0]), B: dblock(dheads[1]) };
     }
     return { base, start: txt(V('C5')), months, ima, Atot: A.tot, Btot: B.tot, dcols, dtot, notes, pos, kw, daily };
+  }
+
+
+  // 새 Html 전용 (11-25): Ⅰ 일별 Dry Powder 기준 B(이자·분배금 포함) 표 하나 + Ⅱ IMA별 상세 + 계산 보조 + Ⅲ 상환 내역
+  function parseDaily(sh, V, rowsB, h) {
+    const base = V('C4');
+    if (!isN(base)) throw new Error('Html 전용 시트의 계산값이 파일에 저장되어 있지 않습니다.\nMaster를 엑셀에서 열어 계산이 끝난 뒤 저장하고 다시 올려 주세요.');
+    const dh = rowsB.find(([, b, c]) => b === 'IMA' && c.startsWith('운용금액'));
+    if (!dh) throw new Error('Html 전용 시트의 IMA별 상세표 머리글(IMA / 운용금액)을 찾지 못했습니다.');
+    const rd = h + 1, ddc = [];
+    for (let c = 4; c < 400; c++) { const v = V(L(c) + rd); if (!isN(v)) break; ddc.push(L(c)); }
+    const hcol = lab => { for (let c = 4; c < 400; c++) if (txt(V(L(c) + h)) === lab) return L(c); return null; };
+    const matCol = hcol('IMA만기') || 'EL', bCol = hcol('배분 열') || 'EH', sCol = hcol('출발값') || 'EI';
+    const rows = {}, list = []; let tot = null;
+    for (let r = h + 3; r <= h + 40; r++) {
+      const b = txt(V('B' + r));
+      if (b === '합계') { tot = ddc.map(c => V(c + r)); break; }
+      if (!b) continue;
+      rows[b] = ddc.map(c => V(c + r));
+      list.push({ name: b, row: r, cash: isN(V('C' + r)) ? V('C' + r) : null, mat: isN(V(matCol + r)) ? V(matCol + r) : null, cur: V(sCol + r), bcol: V(bCol + r) });
+    }
+    const dates = ddc.map(c => Math.floor(V(c + rd)));
+    const dcols = []; for (let c = 3; c < 40; c++) { const t = txt(V(L(c) + dh[0])); if (!t) break; dcols.push({ col: L(c), label: t.replace(/\s*\n\s*/g, ' ') }); }
+    const detail = []; let dtot = null, dEnd = dh[0];
+    for (let r = dh[0] + 1; r <= dh[0] + 40; r++) {
+      const b = txt(V('B' + r)); const o = { name: b }; dcols.forEach(d => o[d.label] = V(d.col + r));
+      if (b === '합계') { dtot = o; dEnd = r; break; }
+      if (b) detail.push(o);
+    }
+    const notes = []; for (let r = dEnd + 1; r <= dEnd + 20; r++) { const t = txt(V('B' + r)); if (t.startsWith('■') || t.startsWith('·')) notes.push(t); }
+    const ima = list.map(a => ({ name: a.name, cash: a.cash, mat: a.mat, bcol: a.bcol, A: { row: a.row, cur: a.cur, vals: [] }, B: { row: a.row, cur: a.cur, vals: [], d: rows[a.name] }, D: detail.find(x => x.name === a.name) || {} }));
+    const Btot = { name: '전체', cur: ima.reduce((t, im) => t + (isN(im.B.cur) ? im.B.cur : 0), 0), vals: [] };
+    const pos = { start: V('G6'), end: V('H6'), dateCol: V('I6'), nameCol: V('J6'), visCol: V('K6') };
+    const kw = [txt(V('N5')), txt(V('P5'))].filter(Boolean);
+    const daily = dates.length ? { dates, A: { rows: {}, tot: [] }, B: { rows, tot: tot || [] } } : null;
+    return { base, start: txt(V('C5')), months: [], ima, Atot: { cur: null, vals: [] }, Btot, dcols, dtot, notes, pos, kw, daily, v4: true };
   }
 
   // ---------- Dash Board 시트 읽기: IMA 블록(B열 IMA 이름 + C열 '설정일') ----------
@@ -1512,6 +2161,7 @@ const APP = (() => {
 
   // 월별 투자(양수)·흐름·투자 여력·유휴 개월 — 시트 값의 덧셈·뺄셈만
   function derive(S, AL) {
+    if (S.v4) return deriveDaily(S, AL);
     const m = S.months;
     S.ima.forEach(im => {
       const cashM = im.cash ? eom(im.cash) : Infinity, matM = im.mat ? eom(im.mat) : Infinity;
@@ -1546,6 +2196,29 @@ const APP = (() => {
     });
   }
 
+
+  // 새 구조: 일별 기준 B 값으로 지금 투입 가능(현금화 전 최저) · 첫 음수일 · 3개월 투자·유입
+  function deriveDaily(S, AL) {
+    const ds = S.daily ? S.daily.dates : [];
+    S.ima.forEach(im => {
+      const v = im.B.d || [], cashD = im.cash || Infinity, matD = im.mat || Infinity;
+      const seq = [{ m: null, v: im.B.cur }];
+      ds.forEach((d, i) => { if (d < cashD && d <= matD) seq.push({ m: d, v: v[i] }); });
+      const valid = seq.filter(q => isN(q.v));
+      const mn = valid.reduce((a, q) => (a == null || q.v < a.v ? q : a), null);
+      im.trough = mn; im.investable = mn ? Math.max(0, mn.v) : null; im.horizon = seq.length - 1;
+      im.firstNeg = valid.find(q => q.v < 0) || null;
+      const aum = aumOf(im); let idle = 0;
+      if (isN(aum) && aum > 0) for (const q of valid) { if (q.v / aum >= 0.2) idle++; else break; }
+      im.idle = isN(aum) ? idle : null;
+      im.sale = (isN(col(im.D, '만기미스매칭')) ? col(im.D, '만기미스매칭') : 0) + (isN(col(im.D, '글로벌잔액')) ? col(im.D, '글로벌잔액') : 0);
+      im.flow = [];
+    });
+    // 날짜별 합계: 장기 투입 가능(현금화 전 IMA) / 현금화 구간
+    S.longD = ds.map((d, i) => S.ima.reduce((a, im) => { const x = (im.B.d || [])[i]; return a + (isN(x) && !(im.cash && d >= im.cash) ? x : 0); }, 0));
+    S.longB = []; S.cashzB = []; S.longA = []; S.cashzA = [];
+  }
+
   // ---------- 국내·해외 딜 인벤토리: 머리글 글자로 열 찾기, 보유분 집계 ----------
   function findHead(sh, labels) {
     for (let r = 1; r <= 6; r++) {
@@ -1578,6 +2251,7 @@ const APP = (() => {
   }
 
   // ---------- 화면 ----------
+  let G2INFO_OPEN = false;
   let srcOD = null, srcNote = '', S = null, DB = {}, AL = [], LED = [], INV = null, FUND = {}, LIQ = {}, mixBase = 'aum', basis = 'B', unit = 'amt', fileName = '', lastFocus = null, flowSel = '전체', flowSpan = 12;
   const $ = id => document.getElementById(id);
   const col = (d, key) => { const k = Object.keys(d || {}).find(x => x.replace(/\s/g, '').startsWith(key)); return k ? d[k] : null; };
@@ -1682,6 +2356,238 @@ const APP = (() => {
     if (!t) return 2958465;
     return t.date != null ? t.date : edate(F, t.mon);
   }
+
+  // ---------- 수익률 시뮬레이션: As-Is 시리즈(S1)는 대리님 일별 엔진 기준 ----------
+  // 기준 = AsIs_시리즈 시트 결과(실적 + 보유 딜 + 배분 예정 딜 + 재투자 − 보수). 딜을 바꾸면 그 차이만 일별로 더하고 재투자·보수를 다시 계산
+  const asisOf = name => (typeof ASIS !== 'undefined' && ASIS_SERIES.includes(name) && ASIS[name]) ? ASIS[name] : null;
+  const isoSer = s => s ? Math.round(Date.parse(s) / 864e5) + 25569 : null;
+  function asisPrep(A) {
+    if (A.prep) return A.prep;
+    const V = A.V, idx = {}; A.D.forEach((o, i) => idx[isoSer(o.date)] = i);
+    const sale = isoSer(V.sale), cut = isoSer(V.cut);
+    const plan = A.P.filter(p => p.status === '예정' && isN(p.amt) && p.amt !== 0 && p.date).map(p => {
+      const F = isoSer(p.date), Dm = p.end ? isoSer(p.end) : sale, days = Math.max(0, Math.min(Dm, sale) - F);
+      const r = days > 0 ? p.est_inc / (p.amt * days / 365) : 0;   // 엔진이 실제 쓴 금리 (금리 미정도 F6 공통 금리·보정표가 들어가 있으면 그 값)
+      return { row: p.row, a: p.amt, r, F, Dm, src: p.funding, name: p.deal, tbd: !!p.rate_tbd };
+    });
+    return (A.prep = { V, idx, sale, cut, plan, N: A.D.length });
+  }
+  // 기표 예정 딜 금리 = To-be 규칙 (v1 운용현황과 같음): 배분 시트 금리 / 메자닌 Base 10% / 금리 미정 → Master 기표예정 금리 → MMF (11-25)
+  function tobeOf(X, q, mmf) {
+    if (q.a < 0 || (/pimco|핌코/i.test(q.name) && /상환|환매|환입/.test(q.name))) return { r: q.rEng, how: '' };   // 상환·현금 조정은 엔진 그대로
+    if (!q.tbd || q.rEng) return { r: q.rEng, eb: /메자닌|Mez|\bEB\b|\bCB\b|Hellios/i.test(q.name), how: q.tbd ? '엑셀 금리 미정 공통 금리(시리즈 시트 F6)' : '배분 시트 금리' };   // 엑셀(배분 시트·보정표·F6)에 금리가 있으면 그대로 (11-25: To-be 금리는 엑셀에 입력)
+    const d = SIM.deals.find(z => z.row === q.row && !z.led), l = d && d.legs.find(z => z.im === X), inc = l && l.inc;
+    const ip = inc ? ((INV && INV.plan[X] || []).find(z => plainNm(z.name) === plainNm(inc.name)) || {}) : {};
+    const kind = d && d.type === 'Mez' ? '메자닌' : inc ? g2Kind(inc.name, ip.cat, ip.sub) : g2Kind(q.name, '', '');
+    if (kind === '메자닌') return { r: 0.10, eb: true, how: '메자닌 Base 10% (Worst 0% · Best 15%)' };
+    if (!q.tbd) return { r: q.rEng, how: '배분 시트 금리' };
+    if (inc && isN(inc.rate)) return { r: inc.rate, how: `금리 미정 → Master 기표예정 금리 ${pct(inc.rate, 2)}` };
+    if (d && isN(d.rate0)) return { r: d.rate0, how: `배분 시트 금리 ${pct(d.rate0, 2)}` };
+    return { r: mmf, how: `금리 미정 → MMF ${pct(mmf, 1)}` };
+  }
+  function asisTB(A) {   // 엔진 예정 딜 금리 → To-be 금리 차이 (수익만, 현금 이동은 엔진과 같음)
+    const X = asisPrep(A); if (X.tb) return X.tb; if (typeof SIM === 'undefined' || !SIM) return [];
+    const P = FUND[A.ser] || {}, mmf = isN(P.mmf) ? P.mmf : 0.027;
+    X.plan.forEach(q => { if (q.rEng == null) q.rEng = q.r; const t = tobeOf(A.ser, q, mmf); q.r = t.r; q.eb = !!t.eb; q.how = t.how; const pc = planCycOf(A.ser, q); q.cyc = pc.cyc; q.anc = pc.anc; q.cycHow = pc.how; });
+    return (X.tb = X.plan.filter(q => Math.abs(q.r - q.rEng) > 1e-12).map(q => ({ a: q.a, r: q.r - q.rEng, F: q.F, Dm: q.Dm, nf: true, cyc: q.cyc, anc: q.anc })));
+  }
+  function asisRun(A, ch) {   // ch = [{a(+투자 / −상환·취소), r, F, Dm, src, nf}] → 순손익·Gross·고객 (기준 = 기표 완료 + 예정 딜 To-be 금리)
+    ch = asisTB(A).concat(ch || []);
+    const X = asisPrep(A), V = X.V, D = A.D, N = X.N, inc = new Array(N).fill(0), flow = new Array(N).fill(0), dc = new Array(N).fill(0);
+    const TT = asisCashT(A, ch);   // v2.1: 아직 못 받은 이자만큼 MMF에서 뺌
+    const iAt = s => { if (s <= isoSer(D[0].date)) return 0; const i = X.idx[s]; return i != null ? i : (s > X.sale ? X.idx[X.sale] : N - 1); };
+    ch.forEach(c => {
+      if (!c || !isN(c.a) || !c.a) return;
+      const F = c.F, E = Math.min(isN(c.Dm) ? c.Dm : X.sale, X.sale), iF = iAt(F), iE = iAt(E), iS = X.idx[X.sale];
+      if (isN(c.r) && c.r) for (let i = iF + 1; i <= iE; i++) inc[i] += c.a * c.r / 365;
+      if (c.nf) return;
+      if (/^pim/i.test(String(c.src || ''))) {   // PIMCO 재원: MMF는 그대로, PIMCO 수익 포기(실행일~매각일), 종료일 현금 유입·매각일 PIMCO 회수 감소
+        for (let i = iF + 1; i <= iS; i++) inc[i] -= c.a * V.prate / 365;
+        if (iE < iS) { flow[iE] += c.a; flow[iS] -= c.a; }
+      } else { flow[iF] -= c.a; flow[iE] += c.a; }
+    });
+    let dCash = 0, dNav = 0, sFee = 0;
+    for (let i = 1; i < N; i++) {
+      const pB = Math.max(0, D[i - 1].mmf), pS = Math.max(0, D[i - 1].mmf + dCash + TT[i - 1]), dRe = (pS - pB) * V.rr / 365;
+      dCash += inc[i] + flow[i] + dRe; dc[i] = dCash + TT[i];
+      const pre = dNav + inc[i] + dRe, f = pre * V.fee / 365; dNav = pre - f; sFee += f;
+    }
+    const net = V.net + dNav, feeT = V.fee_t - sFee, days = V.days;
+    const gross = (net + V.feeacc - feeT - V.oth_t) / V.amt * 365 / days;
+    const base = V.amt * V.base * days / 365, exc = Math.max(net - base, 0), client = Math.min(net, base) + exc * V.csh;
+    return { net, gross, cust: client / V.amt * 365 / days, dNav, dc };
+  }
+  function asisMatch(A, d, l) {   // 이 딜 다리가 As-Is 기준(엔진 배분계획 '예정' 행)에 이미 들어 있는지
+    const X = asisPrep(A), neg = !!l.held;
+    let p = !d.led ? X.plan.find(q => q.row === d.row && (q.a < 0) === neg) : null;
+    if (!p && neg) p = X.plan.find(q => q.a < 0 && Math.abs(q.F - d.date) <= 7 && Math.abs(-q.a - (isN(l.amt) ? l.amt : l.a)) < 0.5);
+    return p || null;
+  }
+  function legScenA(d, l, on = l.on) {   // As-Is 시리즈용 시나리오 (손대지 않은 값은 As-Is 기준값 사용 → 건드리지 않으면 변화 0)
+    if (!on) return null;
+    const b = l.ab, rateT = d.rate !== d.rateInit ? d.rate : (b ? b.r : d.rate);
+    const a = isN(l.amt) ? l.amt : b ? Math.abs(b.a) : l.a;
+    if (l.held) return isN(rateT) ? { a: -a, r: rateT, F: b ? b.F : d.date, Dm: b ? b.Dm : l.held.mat, src: 'MMF' } : undefined;
+    if (b) return { a, r: rateT ?? b.r, F: b.F, Dm: d.mat != null ? termEnd(d, b.F) : b.Dm, src: b.src };
+    if (legDis(d, l) || !isN(rateT)) return undefined;
+    return { a, r: rateT, F: d.date, Dm: termEnd(d, d.date), src: l.src };
+  }
+  const neg_ = x => x ? { ...x, a: -x.a } : null;
+  const sameSc = (x, y) => x && y && Math.abs(x.a - y.a) < 1e-9 && Math.abs((x.r || 0) - (y.r || 0)) < 1e-12 && x.F === y.F && Math.min(x.Dm, 2958465) === Math.min(y.Dm, 2958465) && /^pim/i.test(String(x.src || '')) === /^pim/i.test(String(y.src || ''));
+  function asisLegCh(d, l) {   // 이 다리의 (시나리오 − 기준) 변화 목록, 계산 불가면 undefined
+    const sc = legScenA(d, l); if (sc === undefined) return undefined; if (sc && l.ab) { sc.cyc = l.ab.cyc; sc.anc = l.ab.anc; }
+    const b = l.ab ? { a: l.ab.a, r: l.ab.r, F: l.ab.F, Dm: l.ab.Dm, src: l.ab.src, cyc: l.ab.cyc, anc: l.ab.anc } : null;
+    if (sameSc(sc, b) || (!sc && !b)) return [];
+    return [sc, neg_(b)].filter(Boolean);
+  }
+  function asisLegV(d, l) {
+    const A = asisOf(l.im); if (!A) return null;
+    const ch = asisLegCh(d, l); if (ch === undefined) return null; if (!ch.length) return 0;
+    const v = asisRun(A, ch).gross - asisRun(A, []).gross; return Math.abs(v) < 1e-9 ? 0 : v;
+  }
+  function asisStat(name) {
+    const A = asisOf(name); if (!A) return null;
+    const P = FUND[name] || { aum: A.V.amt, hurdle: A.V.base, share: A.V.csh, fee: null, cash: isoSer(A.V.sale), mat: isoSer(A.V.matdt) };
+    const items = [], all = [];
+    SIM.deals.forEach(d => d.legs.forEach(l => { if (l.im !== name) return; const ch = asisLegCh(d, l); if (!ch || !ch.length) return; all.push(...ch); const v = asisLegV(d, l); if (v) items.push({ d, l, v }); }));
+    const r0 = asisRun(A, []), r1 = asisRun(A, all);
+    const res = { P, items, dg: r1.gross - r0.gross, g0: r0.gross, g1: r1.gross, c0: r0.cust, c1: r1.cust, asis: true, A, net0: r0.net, net1: r1.net };
+    try { window.__ASTAT = window.__ASTAT || {}; window.__ASTAT[name] = { g0: res.g0, g1: res.g1, net0: res.net0, net1: res.net1, c0: res.c0, c1: res.c1 }; } catch (e) {}
+    return res;
+  }
+
+
+  let PAYS = null;
+  // 새 구조 (11-26): 시리즈 시트 AM~CC 지급일정
+  function parsePaySchedSer(list) {
+    const out = { bySer: {}, byKey: {} };
+    for (const [ser, sh] of list) {
+      if (!sh) continue;
+      const v = a => { const x = sh.v(a); return x && typeof x === 'object' ? null : x; };
+      const rows = []; for (let r = 81; r <= 140; r++) rows.push(r); for (let r = 168; r <= 277; r++) rows.push(r);
+      for (const r of rows) {
+        if (v('AS' + r) !== 1) continue;
+        const o = { ser, kind: r <= 140 ? '보유' : '예정', name: txt(v('AM' + r)).replace(/^IMA\s*[^)]*\)\s*/, ''), key: txt(v('AN' + r)), cyc: isN(v('BD' + r)) ? +v('BD' + r) : 0, cycD: isN(v('BE' + r)) ? +v('BE' + r) : 0,
+          anc: isN(v('BF' + r)) && v('BF' + r) > 20000 ? Math.round(v('BF' + r)) : null, how: txt(v('BG' + r)), ev: [] };
+        for (let k = 0; k < 10; k++) { const d = v(L(61 + k) + r), a = v(L(71 + k) + r); if (!isN(d) || d < 20000) break; o.ev.push({ d: Math.round(d), a: isN(a) ? a : 0 }); }
+        (out.bySer[ser] = out.bySer[ser] || []).push(o); out.byKey[ser + '|' + o.key] = o;
+      }
+    }
+    return Object.keys(out.bySer).length ? out : null;
+  }
+  function parsePaySched(sh) {
+    if (!sh) return null;
+    const v = a => { const x = sh.v(a); return x && typeof x === 'object' ? null : x; };
+    const out = { bySer: {}, byKey: {} };
+    for (let r = 17; r <= 416; r++) {
+      const ser = txt(v('C' + r)); if (!ser) continue;
+      const o = { ser, kind: txt(v('D' + r)), name: txt(v('E' + r)).replace(/^IMA\s*[^)]*\)\s*/, ''), key: txt(v('F' + r)), cyc: isN(v('J' + r)) ? +v('J' + r) : 0, cycD: isN(v('K' + r)) ? +v('K' + r) : 0,
+        anc: isN(v('L' + r)) && v('L' + r) > 20000 ? Math.round(v('L' + r)) : null, how: txt(v('M' + r)), ev: [] };
+      for (let k = 0; k < 40; k++) { const d = v(L(16 + k) + r), a = v(L(56 + k) + r); if (!isN(d) || d < 20000) break; o.ev.push({ d: Math.round(d), a: isN(a) ? a : 0 }); }
+      (out.bySer[ser] = out.bySer[ser] || []).push(o); out.byKey[ser + '|' + o.key] = o;
+    }
+    return Object.keys(out.bySer).length ? out : null;
+  }
+
+  // ---------- v2.1 현금흐름: 이자·분배금은 실제 지급일에 MMF로 (수익은 매일 쌓는 그대로) ----------
+
+  const s2d_ = s => new Date(Math.round((s - 25569) * 864e5)), d2s_ = d => Math.round(d.getTime() / 864e5) + 25569;
+  function addM_(s, m) { const d = s2d_(s), day = d.getUTCDate(), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1)); const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(day, last)); return d2s_(t); }
+  // 지급일 목록 (종료일 E 전, 종료일은 따로 지급): cyc 개월 · cycD 일 · anc 첫 지급일(없으면 시작일 + 주기)
+  function payDates_(c, E) {
+    const out = [], cyc = c.cyc == null ? 3 : +c.cyc, cycD = +c.cycD || 0;
+    if (cycD > 0) { for (let t = c.anc != null ? c.anc : c.F + cycD, k = 0; t < E && k < 600; t += cycD, k++) if (t > c.F) out.push(t); }
+    else if (cyc > 0) { for (let k = 0; k < 600; k++) { const t = c.anc != null ? addM_(c.anc, cyc * k) : addM_(c.F, cyc * (k + 1)); if (t >= E) break; if (t > c.F) out.push(t); } }
+    return out;
+  }
+  // 한 다리의 (지급일 기준 받은 현금 − 매일 쌓인 수익) 누적 → out[i] (음수 = 아직 못 받은 이자)
+  function legT_(c, d0, N, sale, out) {
+    const w = c.w != null ? c.w : (+c.a || 0) * (+c.r || 0) / 365; if (!w) return;
+    const cl = i => Math.max(0, Math.min(N - 1, i)), E = Math.min(c.Dm, sale), iF = cl(Math.round(c.F - d0)), iE = cl(Math.round(E - d0));
+    if (iE <= iF) return;
+    const P = new Set(payDates_(c, E).map(t => cl(Math.round(t - d0)))); P.add(iE);
+    let acc = 0, paid = 0;
+    for (let i = iF + 1; i <= iE; i++) { acc += w; if (P.has(i)) paid = acc; out[i] += paid - acc; }
+  }
+  
+  let ASLED = {}, ASCYC = [];
+  const cycNm = t => String(t || '').replace(/\(.*?\)/g, '').replace(/^IMA\s*[^)]*\)\s*/, '').replace(/\s|주식회사|㈜/g, '').toLowerCase();
+  const serOf = v => { if (isN(v) && v > 20000) return Math.round(v); const t = String(v || '').trim(); let m = t.match(/^(\d{4})-?(\d{2})-?(\d{2})/); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) + 25569 : null; };
+  function parseAsLed(sh) {   // AsIs_거래내역: 이자 수납·이자수령·분배금 날짜 (IMA|딜·종목코드별)
+    const out = {}; if (!sh) return out;
+    for (let r = 4; r <= sh.lastRow; r++) {
+      const ty = txt(sh.v('F' + r)); if (!/이자 ?수납|이자수령|분배금/.test(ty) || /^Z/.test(ty)) continue;
+      const d = serOf(sh.v('B' + r)), ima = txt(sh.v('G' + r)), am = sh.v('P' + r); if (d == null || !ima) continue;
+      if (isN(am) && Math.abs(am) < 5e6) continue;   // 0.05억 미만 소액 기록은 주기 판단에서 뺌
+      [txt(sh.v('J' + r)), txt(sh.v('L' + r))].filter(Boolean).forEach(k => { (out[ima + '|' + k] = out[ima + '|' + k] || []).push(d); });
+    }
+    Object.keys(out).forEach(k => out[k] = [...new Set(out[k])].sort((a, b) => a - b));
+    return out;
+  }
+  function parseCyc(sh, cs = 'BCDE', r1 = 0, r0 = 5) {   // 지급 주기 입력표: 호수 · 딜명 · 주기(개월, 0 = 만기 일시) · 다음 지급일. 새 위치 = AsIs_지급일정 I~L열 5~14행
+    const out = []; if (!sh) return out;
+    const [cI, cN, cC, cE] = cs.includes('|') ? cs.split('|') : cs.split('');
+    for (let r = r0; r <= (r1 || sh.lastRow); r++) {
+      const nm = txt(sh.v(cN + r)), c = sh.v(cC + r); if (!nm || !isN(c)) continue;
+      out.push({ ima: txt(sh.v(cI + r)).toUpperCase(), k: cycNm(nm), name: nm, cyc: +c, next: serOf(sh.v(cE + r)), row: r });
+    }
+    return out;
+  }
+  const cycOv = (ser, names) => ASCYC.find(o => (!o.ima || o.ima === ser) && names.some(n => n && cycNm(n) === o.k)) || null;
+  const cycTxt = c => c.cycD ? `약 ${Math.round(c.cycD)}일마다` : !c.cyc ? '만기 일시' : c.cyc === 1 ? '매월' : c.cyc === 3 ? '분기' : c.cyc === 6 ? '반기' : `${c.cyc}개월`;
+  // 기표 완료 딜: 원장 수령 이력 → 주기·다음 지급일. 없으면 유형별 기본값
+  function heldSchedOf(A, a, alias) {
+    A.hs = A.hs || {}; if (A.hs[a.key]) return A.hs[a.key];
+    { const pr = typeof PAYS !== 'undefined' && PAYS && PAYS.byKey[A.ser + '|' + a.key]; if (pr) return (A.hs[a.key] = { cyc: pr.cyc, cycD: pr.cycD, anc: pr.anc, how: '엑셀 지급일정: ' + pr.how, irr: pr.cycD > 0 }); }   // 엑셀 시리즈 시트 지급일정(AM~CC) 값 그대로
+    const cut = isoSer(A.V.cut), ov = cycOv(A.ser, [a.name, alias]);
+    const def = a.cls === 'CP' || a.cls === '주식' ? 0 : a.cls === '수익증권' || a.cls === '유동성펀드' ? 1 : 3;
+    let o;
+    if (ov) o = { cyc: ov.cyc, anc: ov.next && ov.next > cut ? ov.next : null, how: `입력표 ${ov.row}행` };
+    else if (a.cls === 'CP') o = { cyc: 0, how: 'CP 할인 → 만기(또는 매각일) 일시' };
+    else {
+      const rec = (ASLED[A.V.name + '|' + a.key] || []).filter(d => d <= cut);
+      if (rec.length >= 2) {
+        const g = rec.slice(1).map((d, i) => d - rec[i]).filter(x => x > 5).slice(-4).sort((x, y) => x - y), med = g.length ? g[g.length >> 1] : 0;
+        const cyc = Math.abs(med - 30.4) <= 6 ? 1 : Math.abs(med - 91.3) <= 10 ? 3 : Math.abs(med - 182.6) <= 15 ? 6 : null;
+        let last = rec[rec.length - 1];
+        if (cyc) { const tol = cyc === 1 ? 6 : cyc === 3 ? 10 : 15, std = cyc * 30.44;   // 기준일 = 주기에 맞게 들어온 마지막 수령일 (중간 상환 때 따로 받은 이자는 건너뜀)
+          for (let j = rec.length - 1; j >= 1; j--) if (Math.abs(rec[j] - rec[j - 1] - std) <= tol) { last = rec[j]; break; } }
+        if (cyc) { let k = 1, t = addM_(last, cyc); while (t <= cut && k < 100) t = addM_(last, cyc * ++k); o = { cyc, anc: t, how: `원장 수령 ${rec.length}회 → ${cycTxt({ cyc })}` }; }
+        else if (med > 5) { let t = last + med; while (t <= cut) t += med; o = { cyc: 0, cycD: med, anc: t, how: `원장 수령 ${rec.length}회, 간격 불규칙(중간값 ${med}일)`, irr: true }; }
+      } else if (rec.length === 1 && def > 0) { let k = 1, t = addM_(rec[0], def); while (t <= cut && k < 100) t = addM_(rec[0], def * ++k); o = { cyc: def, anc: t, how: `원장 수령 1회 + 기본 ${cycTxt({ cyc: def })}` }; }
+    }
+    if (!o) o = { cyc: def, anc: null, how: `원장 이력 없음 → 기본 ${cycTxt({ cyc: def })}` };
+    return (A.hs[a.key] = o);
+  }
+  // 기표 예정 딜: 입력표 → 유형별 기본값 (대출·인수금융·신종 분기 / CP·전단채·메자닌 만기 일시 / 해외펀드 매월)
+  function planCycOf(X, q) {
+    { const pr = typeof PAYS !== 'undefined' && PAYS && PAYS.byKey[X + '|P' + q.row]; if (pr) return { cyc: pr.cyc, cycD: pr.cycD, anc: pr.anc, how: '엑셀 지급일정: ' + pr.how }; }
+    const ov = cycOv(X, [q.name]); if (ov) return { cyc: ov.cyc, anc: ov.next || null, how: `입력표 ${ov.row}행` };
+    const d = SIM && SIM.deals.find(z => z.row === q.row && !z.led), l = d && d.legs.find(z => z.im === X), inc = l && l.inc;
+    const nm = (inc ? inc.name + ' ' : '') + q.name;
+    if (q.eb || (d && d.type === 'Mez') || /\bEB\b|\bCB\b|메자닌|Mez/i.test(nm)) return { cyc: 0, how: '기본: 메자닌 → 청산 시 일시' };
+    if (/CP|ABSTB|전단|STB|어음/i.test(nm)) return { cyc: 0, how: '기본: CP → 만기 일시' };
+    if ((d && d.type === 'Global') || /펀드|Fund|BDC|수익증권/i.test(nm)) return { cyc: 1, how: '기본: 펀드 → 매월' };
+    return { cyc: 3, how: '기본: 대출 → 분기 후취' };
+  }
+  function asisCashBase(A) {   // 기준(엔진) 현금 시점 보정: 보유 딜 + 예정 딜(엔진 금리)
+    const X = asisPrep(A); if (X.T0) return X.T0;
+    asisTB(A); if (!X.tb) return null;
+    const d0 = isoSer(A.D[0].date), N = X.N, T = new Array(N).fill(0), cut = isoSer(A.V.cut);
+    A.A.forEach(a => {
+      if (a.cls === '유동성' || !isN(a.est_inc) || !a.est_inc || !a.end) return;
+      const E = isoSer(a.end); if (!(E > cut)) return;
+      const sc = heldSchedOf(A, a); legT_(Object.assign({ w: a.est_inc / (E - cut), F: cut, Dm: E }, sc), d0, N, X.sale, T);
+    });
+    X.plan.forEach(q => legT_({ a: q.a, r: q.rEng, F: q.F, Dm: q.Dm, cyc: q.cyc, anc: q.anc }, d0, N, X.sale, T));
+    return (X.T0 = T);
+  }
+  function asisCashT(A, ch) {
+    const X = asisPrep(A), base = asisCashBase(A), T = base ? base.slice() : new Array(X.N).fill(0), d0 = isoSer(A.D[0].date);
+    ch.forEach(c => { if (c && c.a && c.r) legT_(c, d0, X.N, X.sale, T); });
+    return T;
+  }
+
   let SIM = null;
   const simBase = d => d.included ? true : d.mixed ? null : false;   // Master 상태 (null = IMA마다 Master 그대로)
   function simBuild() {   // (Master 상태로 = 다시 만들기 → 금리·금액·기간 수정 모두 초기화)
@@ -1732,11 +2638,14 @@ const APP = (() => {
         legs: [{ im: e.ima, a: e.amt, src: 'MMF', P, inc: null, note: '', held: h }], on: true });
     });
     SIM = { deals };
+    deals.forEach(d => { d.rateInit = d.rate; d.legs.forEach(l => { const A = asisOf(l.im); l.ab = A ? asisMatch(A, d, l) : null; }); });
+    Object.values(ASIS).forEach(A => { const X = asisPrep(A); X.tb = null; asisTB(A); });
   }
   // 딜 한 다리(IMA) = 시리즈별 상태: l.on(기표 여부) · l.amt(금액). 금리·기간은 딜 공통 (d.rate, d.mat)
-  function legBase(l) { return l.inc ? { a: l.a, r: l.inc.rate, F: l.inc.d0, Dm: l.inc.d1 ?? 2958465 } : null; }
-  const legDis = (d, l) => !l.inc && !l.held && (d.date == null || d.date <= S.base);
+  function legBase(l) { if (asisOf(l.im)) return l.ab ? { a: l.ab.a, r: l.ab.r, F: l.ab.F, Dm: l.ab.Dm } : null; return l.inc ? { a: l.a, r: l.inc.rate, F: l.inc.d0, Dm: l.inc.d1 ?? 2958465 } : null; }
+  const legDis = (d, l) => !l.inc && !l.held && !l.ab && (d.date == null || d.date <= S.base);
   function legScen(d, l, on = l.on) {
+    if (asisOf(l.im)) return legScenA(d, l, on);
     if (!on) return null;
     const a = isN(l.amt) ? l.amt : l.a, r = isN(d.rate) ? d.rate : null;
     if (l.held) return r == null ? undefined : { a: -a, r, F: d.date, Dm: l.held.mat, nr: true };
@@ -1746,12 +2655,14 @@ const APP = (() => {
   }
   const legCum = (P, x, src) => x ? simCum(P, x.a, x.r, x.F, x.Dm, src, x.nr) : 0;
   function simLeg(d, l) {   // Master 대비 Gross 변화 (소수), 계산 불가면 null
+    if (asisOf(l.im)) return asisLegV(d, l);
     const P = l.P; if (!P) return null;
     const sc = legScen(d, l); if (sc === undefined) return null;
     const v = legCum(P, sc, l.src) - legCum(P, legBase(l), l.src);
     return Math.abs(v) < 1e-9 ? 0 : v / P.aum / simYrs(P);
   }
   function legOwn(d, l) {   // 지금 금액·금리·기간으로 이 시리즈가 이 딜을 하면 Gross에 더해지는 몫
+    const AA = asisOf(l.im); if (AA) { const sc = legScenA(d, l, true); return sc ? asisRun(AA, [sc]).gross - asisRun(AA, []).gross : null; }
     const P = l.P; if (!P) return null;
     const sc = legScen(d, l, true);
     return sc ? legCum(P, sc, l.src) / P.aum / simYrs(P) : null;
@@ -1759,6 +2670,7 @@ const APP = (() => {
   function baseAdj() { return 0; }
   const bpTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 1e4).toFixed(1);
   function serStat(name) {
+    const AS = asisStat(name); if (AS) return AS;
     const P = FUND[name]; if (!P) return null;
     const items = [];
     SIM.deals.forEach(d => d.legs.forEach(l => { if (l.im !== name) return; const v = simLeg(d, l); if (v) items.push({ d, l, v }); }));
@@ -1770,18 +2682,19 @@ const APP = (() => {
   function simInit() {
     if (!S) return;
     simBuild();
-    SIM.deals.forEach(d => d.legs.forEach(l => { l.on = !!l.inc || !!l.held; }));
+    SIM.deals.forEach(d => d.legs.forEach(l => { l.on = asisOf(l.im) ? !!l.ab : (!!l.inc || !!l.held); }));
     if (!FUND[simSel]) simSel = Object.keys(FUND).find(n => S.ima.some(im => im.name === n)) || simSel;
     simAssump();
     $('simReset').onclick = () => simInit();
     $('simAll').onclick = () => { SIM.deals.forEach(d => d.legs.forEach(l => { if (l.im === simSel && !legDis(d, l) && (isN(d.rate) || l.inc)) l.on = true; })); simAll(); };
-    $('simNone').onclick = () => { SIM.deals.forEach(d => d.legs.forEach(l => { if (l.im === simSel && !l.inc && !l.held) l.on = false; })); simAll(); };
+    $('simNone').onclick = () => { SIM.deals.forEach(d => d.legs.forEach(l => { if (l.im === simSel && !l.inc && !l.held && !l.ab) l.on = false; })); simAll(); };
     simPick(); simAll();
   }
   function simAssump() {   // 금리 가정은 Master 값 고정
     const ms = [...new Set(Object.values(FUND).map(x => x.mmf).filter(isN))], rs = [...new Set(Object.values(FUND).map(x => x.reinv).filter(isN))];
     const f = a => a.map(v => pct(v, 2)).join('/');
-    $('simas').innerHTML = `<span class="mut">금리·기간은 같은 딜의 다른 시리즈에도 공통 적용 · 체크·금액은 이 시리즈만 · 계산 가정(Master 값 고정): 자금 비용 MMF ${f(ms)} · PIMCO 5.00% · 딜 만기 2개월 뒤 재투자금리 ${f(rs)}</span>`;
+    const asN = ASIS_SERIES.filter(n => asisOf(n));
+    $('simas').innerHTML = (asN.length ? `<span class="mut"><b>${asN.join('·')} 출발점</b> = 기표 완료 딜(회사 원장, AsIs_시리즈 엔진) + 기표 예정 딜(배분 시트, To-be 금리 규칙: 메자닌 10% · 금리 미정은 Master 금리 또는 MMF), 딜 변경은 대리님 일별 엔진 방식(재투자 ${pct(asisOf(asN[0]).V.rr, 2)} · PIMCO ${pct(asisOf(asN[0]).V.prate, 2)} · 보수 일별)으로 다시 계산. 손대지 않은 딜은 출발점 값 사용</span><br>` : '') + `<span class="mut">금리·기간은 같은 딜의 다른 시리즈에도 공통 적용 · 체크·금액은 이 시리즈만 · 계산 가정(Master 값 고정): 자금 비용 MMF ${f(ms)} · PIMCO 5.00% · 딜 만기 2개월 뒤 재투자금리 ${f(rs)}</span>`;
   }
   function simAll() { simList(); simHero(); simResults(); }
   function simUpd() { simHero(); simResults(); simChips(); }
@@ -1798,7 +2711,7 @@ const APP = (() => {
     const cls = v => Math.abs(v) < 5e-7 ? 'z' : v > 0 ? 'up' : 'dn';
     const big = (lab, a, b, d, sub) => `<div class="hk"><span class="l">${lab}</span>${a != null ? `<div class="v"><span class="now">${pct(a, 2)}</span><span class="ar">→</span><span class="aft ${cls(d)}">${pct(b, 2)}</span></div><span class="d ${cls(d)}">${Math.abs(d) < 5e-7 ? '변화 없음' : bpTxt(d) + 'bp'}</span>` : `<div class="v"><span class="now">${sub}</span></div>`}</div>`;
     const netAmt = items.reduce((t, x) => t + ((legScen(x.d, x.l) || {}).a || 0) - ((legBase(x.l) || {}).a || 0), 0);
-    let h = `<div class="hero-h"><b>${esc(simSel)}</b><span>운용금액 ${amt(P.aum)}억 · 기준수익률 ${isN(P.hurdle) ? pct(P.hurdle, 2) : '미입력'} · 운용보수 ${isN(P.fee) ? pct(P.fee, 2) : '미입력'} · 성과배분(고객) ${isN(P.share) ? pct(P.share, 0) : '미입력'} · 만기 M-3 ${fD(P.cash)} · 만기 ${fD(P.mat)}</span></div>`;
+    let h = `<div class="hero-h"><b>${esc(simSel)}</b>${st.asis ? ` <span class="pill2 grn">원장 기준일 ${esc(st.A.V.cut)} · 기표 완료 + 예정 · 순손익 ${amt(st.net0)}억${Math.abs(st.net1 - st.net0) > 0.05 ? ' → ' + amt(st.net1) + '억' : ''}</span>` : ''}<span>운용금액 ${amt(P.aum)}억 · 기준수익률 ${isN(P.hurdle) ? pct(P.hurdle, 2) : '미입력'} · 운용보수 ${isN(P.fee) ? pct(P.fee, 2) : '미입력'} · 성과배분(고객) ${isN(P.share) ? pct(P.share, 0) : '미입력'} · 만기 M-3 ${fD(P.cash)} · 만기 ${fD(P.mat)}</span></div>`;
     h += `<div class="hks">${big('예상 Gross (연환산)', g0, g1, dg, 'Master Gross 미산출 (IMA 시트 오류)')}${big('예상 고객 수익률', c0, c1, c1 != null ? c1 - c0 : 0, '보수·기준수익률 미입력으로 미산출')}` +
       `<div class="hk"><span class="l">바뀐 딜</span><div class="v"><span class="aft">${items.length}건</span></div><span class="d z">${items.length ? (Math.abs(netAmt) > 0.05 ? `순투자 ${netAmt > 0 ? '+' : '−'}${amt(Math.abs(netAmt))}억` : '금액 변화 없음') : '아래 목록에서 딜을 체크하거나 고쳐 보세요'}</span></div></div>`;
     // 수익률 사다리: 기준수익률 · 성과보수 시작(기준+운용보수) · 현재 → 선택 후
@@ -1812,7 +2725,7 @@ const APP = (() => {
       const lane = (lab, a, b) => a == null ? '' : `<div class="ln"><span class="ll">${lab}</span><div class="lt">${ref(P.hurdle, '기준수익률', 'h')}${isN(P.hurdle) && isN(P.fee) ? ref(P.hurdle + P.fee, '성과보수 시작', 'f') : ''}` +
         (Math.abs(b - a) > 5e-7 ? `<span class="mv ${b > a ? 'up' : 'dn'}" style="left:${X(Math.min(a, b))};width:calc(${X(Math.max(a, b))} - ${X(Math.min(a, b))})"></span>` : '') +
         `<span class="pt now" style="left:${X(a)}" title="현재 ${pct(a, 2)}"></span><span class="pt aft ${b >= a ? 'up' : 'dn'}" style="left:${X(b)}" title="선택 후 ${pct(b, 2)}"></span></div></div>`;
-      h += `<div class="ladder"><div class="lgd"><span><i class="pt now"></i>현재 (Master)</span><span><i class="pt aft up"></i>선택 후</span><span><i class="rl h"></i>기준수익률</span><span><i class="rl f"></i>성과보수 시작 = 기준수익률 + 운용보수 (Gross가 이 선을 넘는 만큼 고객 몫 ${isN(P.share) ? pct(P.share, 0) : ''} 추가)</span></div>` +
+      h += `<div class="ladder"><div class="lgd"><span><i class="pt now"></i>현재 (${st.asis ? '원장+배분' : 'Master'})</span><span><i class="pt aft up"></i>선택 후</span><span><i class="rl h"></i>기준수익률</span><span><i class="rl f"></i>성과보수 시작 = 기준수익률 + 운용보수 (Gross가 이 선을 넘는 만큼 고객 몫 ${isN(P.share) ? pct(P.share, 0) : ''} 추가)</span></div>` +
         lane('Gross', g0, g1) + lane('고객', c0, c1) + `<div class="ln ax"><span class="ll"></span><div class="lt">${ticks}</div></div></div>`;
     }
     // 변화 내역: bp 폭포 (큰 순서, 누적)
@@ -1823,13 +2736,14 @@ const APP = (() => {
       const X = v => ((v - lo) / span * 100).toFixed(2);
       h += `<div class="wf-h">무엇이 얼마나 바꿨나 (bp, 큰 순서로 쌓음)</div><div class="wf">` + segs.map(x => {
         const sc = legScen(x.d, x.l), b = legBase(x.l);
-        const sub = !sc ? 'Master 반영 딜 → 기표 안 함' : x.l.held ? `조기상환 · ${amt(-sc.a)}억 · ${pct(sc.r, 2)} 이자 대신 MMF · ${fD(sc.F)}~${fD(Math.min(sc.Dm, x.l.P.cash))}` : !b ? `새로 기표 · ${amt(sc.a)}억 · ${pct(sc.r, 2)} · 만기 ${sc.Dm >= 2958465 ? 'M-3까지' : fD(sc.Dm)}` : `Master 딜 수정 · ${amt(b.a)}→${amt(sc.a)}억 · ${pct(b.r, 2)}→${pct(sc.r, 2)}${sc.Dm !== b.Dm ? ` · 만기 ${fD(b.Dm)}→${fD(sc.Dm)}` : ''}`;
+        const bn = asisOf(x.l.im) ? '출발점' : 'Master';
+        const sub = !sc ? (x.l.held ? `${bn} 반영 상환 → 상환 안 함` : `${bn} 반영 딜 → 기표 안 함`) : x.l.held ? `조기상환 · ${amt(-sc.a)}억 · ${pct(sc.r, 2)} 이자 대신 MMF · ${fD(sc.F)}~${fD(Math.min(sc.Dm, x.l.P.cash))}` : !b ? `새로 기표 · ${amt(sc.a)}억 · ${pct(sc.r, 2)} · 만기 ${sc.Dm >= 2958465 ? 'M-3까지' : fD(sc.Dm)}` : `${bn} 딜 수정 · ${amt(b.a)}→${amt(sc.a)}억 · ${pct(b.r, 2)}→${pct(sc.r, 2)}${sc.Dm !== b.Dm ? ` · 만기 ${fD(b.Dm)}→${fD(sc.Dm)}` : ''}`;
         return `<span class="n" title="${esc(x.d.name)}">${esc(x.d.name)}<small>${esc(sub)}</small></span><div class="wt"><span class="z0" style="left:${X(0)}%"></span><i class="${x.v >= 0 ? 'up' : 'dn'}" style="left:${X(Math.min(x.s0, x.s1))}%;width:${Math.max(0.6, Math.abs(X(x.s1) - X(x.s0))).toFixed(2)}%"></i></div><b class="${x.v >= 0 ? 'up' : 'dn'}">${bpTxt(x.v)}bp</b>`;
       }).join('') + `<span class="n tot">합계</span><div class="wt"><span class="z0" style="left:${X(0)}%"></span><i class="tot ${dg >= 0 ? 'up' : 'dn'}" style="left:${X(Math.min(0, dg))}%;width:${Math.max(0.6, Math.abs(X(dg) - X(0))).toFixed(2)}%"></i></div><b class="${dg >= 0 ? 'up' : 'dn'}">${bpTxt(dg)}bp</b></div>`;
     }
     el.innerHTML = h;
     $('simdh').textContent = `${simSel} 배분 딜`;
-    $('simnote').textContent = `기준 = Master ${simSel} 시트 예상 Gross(P7) · 기준일 ${fD(S.base)}`;
+    $('simnote').textContent = st.asis ? `기준 = 기표 완료(원장 엔진) + 기표 예정(배분 시트) Gross · 원장 기준일 ${st.A.V.cut}` : `기준 = Master ${simSel} 시트 예상 Gross(P7) · 기준일 ${fD(S.base)}`;
   }
   function simResults() {
     const ds = SIM.deals;
@@ -1843,20 +2757,22 @@ const APP = (() => {
     const dcell = v => `<span class="dlt">${bar(v)}<span class="bp ${Math.abs(v) < 5e-7 ? 'z' : v > 0 ? 'up' : 'dn'}">${Math.abs(v) < 5e-7 ? '0.0' : bpTxt(v)}bp</span></span>`;
     let h = `<thead><tr><th>IMA</th><th class="r">운용금액</th><th class="r">기준수익률</th><th class="r">예상 Gross 현재</th><th></th><th class="r">선택 후</th><th class="r">변화</th><th class="r">예상 고객 현재</th><th></th><th class="r">선택 후</th><th class="r">변화</th><th class="r">바뀐 딜</th></tr></thead><tbody>`;
     let tA = 0, tG0 = 0, tG1 = 0;
-    rows.forEach(({ im, P, dg, n, amtSel }) => {
+    rows.forEach(row => {
+      let { im, P, dg, n, amtSel } = row; const AS = asisStat(im.name); if (AS) row.dg = dg = AS.dg;
       if (!P) { h += `<tr><th>${esc(im.name)}</th><td class="r">${amt(aumOf(im))}</td><td colspan="10" class="mut">IMA 시트가 없거나 제원(설정일·만기일·운용금액)을 읽지 못해 계산하지 않음</td></tr>`; return; }
-      const g0 = P.grossOk ? P.gross : null, g1 = g0 != null ? g0 + dg : null;
-      const c0 = isN(P.cust) ? P.cust : null, cf0 = g0 != null ? simCust(P, g0) : null, cf1 = g1 != null ? simCust(P, g1) : null;
-      const c1 = c0 != null && cf0 != null && cf1 != null ? c0 + (cf1 - cf0) : null;
+      const g0 = AS ? AS.g0 : P.grossOk ? P.gross : null, g1 = AS ? AS.g1 : g0 != null ? g0 + dg : null;
+      let c0 = isN(P.cust) ? P.cust : null, cf0 = g0 != null ? simCust(P, g0) : null, cf1 = g1 != null ? simCust(P, g1) : null;
+      let c1 = c0 != null && cf0 != null && cf1 != null ? c0 + (cf1 - cf0) : null;
+      if (AS) { c0 = AS.c0; c1 = AS.c1; }
       if (g0 != null) { tA += P.aum; tG0 += P.aum * g0; tG1 += P.aum * g1; }
-      h += `<tr><th>${esc(im.name)}</th><td class="r">${amt(P.aum)}</td><td class="r">${isN(P.hurdle) ? pct(P.hurdle, 2) : '<span class="mut">미입력</span>'}</td>` +
+      h += `<tr><th>${esc(im.name)}${AS ? ' <span class="pill2 grn" title="기표 완료 = 원장 엔진, 기표 예정 = 배분 시트">원장+배분</span>' : ''}</th><td class="r">${amt(P.aum)}</td><td class="r">${isN(P.hurdle) ? pct(P.hurdle, 2) : '<span class="mut">미입력</span>'}</td>` +
         (g0 != null ? `<td class="r now">${pct(g0, 2)}</td><td class="arrow">→</td><td class="r aft">${pct(g1, 2)}</td><td class="r">${dcell(dg)}</td>`
           : `<td class="r mut" colspan="2">Master Gross 미산출</td><td class="r mut">—</td><td class="r">${dcell(dg)}</td>`) +
         (c1 != null ? `<td class="r now">${pct(c0, 2)}</td><td class="arrow">→</td><td class="r aft">${pct(c1, 2)}</td><td class="r">${dcell(c1 - c0)}</td>`
           : `<td class="r mut" colspan="4">${g0 == null ? '—' : '보수·기준수익률 미입력으로 미산출'}</td>`) +
         `<td class="r">${n ? `${n}건${Math.abs(amtSel) > 0.05 ? ` · ${amtSel > 0 ? '+' : '−'}${amt(Math.abs(amtSel))}억` : ''}` : '<span class="mut">−</span>'}</td></tr>`;
     });
-    if (tA > 0) h += `<tr class="tot"><th>합계·가중</th><td class="r">${amt(tA)}</td><td></td><td class="r">${pct(tG0 / tA, 2)}</td><td class="arrow">→</td><td class="r aft">${pct(tG1 / tA, 2)}</td><td class="r">${dcell((tG1 - tG0) / tA)}</td><td colspan="5" class="mut">운용금액 가중평균 (Gross 산출된 IMA만)</td></tr>`;
+    if (tA > 0) h += `<tr class="tot"><th>합계·가중</th><td class="r">${amt(tA)}</td><td></td><td class="r">${pct(tG0 / tA, 2)}</td><td class="arrow">→</td><td class="r aft">${pct(tG1 / tA, 2)}</td><td class="r">${dcell((tG1 - tG0) / tA)}</td><td colspan="5" class="mut">운용금액 가중평균 (Gross 산출된 IMA만)${ASIS_SERIES.some(n => asisOf(n)) ? ' · ' + ASIS_SERIES.filter(n => asisOf(n)).join('·') + '은 원장+배분 기준' + (S.ima.some(im => !asisOf(im.name)) ? ', 나머지는 Master 기준이 섞인 값' : '') : ''}</td></tr>`;
     $('simt').innerHTML = h + '</tbody>';
     simChart(rows);
     const on = ds.flatMap(d => d.legs).filter(l => l.on && !l.inc), off = ds.flatMap(d => d.legs).filter(l => !l.on && l.inc);
@@ -1917,13 +2833,14 @@ const APP = (() => {
       if (mk !== mon) { mon = mk; g += `<tr class="mon"><td colspan="9">${d.date != null ? toD(d.date).getUTCFullYear() + '년 ' + (toD(d.date).getUTCMonth() + 1) + '월' : '날짜 미정 (TBD)'}</td></tr>`; }
       const dis = legDis(d, l) ? 'disabled' : '';
       const others = d.legs.filter(x => x.im !== simSel).map(x => `${x.im} ${amt(x.a)}`).join(' · ');
-      const st = l.held ? `<span class="pill2 amb" title="인벤토리 보유 딜의 만기 전 상환. Master IMA 시트 Gross에는 아직 없음 → 체크하면 반영">${d.led ? '상환 내역' : '조기상환'}</span>` : l.inc ? '<span class="pill2 grn">Master 반영됨</span>' : d.date != null && d.date <= S.base ? '<span class="pill2 amb" title="기준일 이전·당일 인출 행: 이미 기표완료로 Master에 들어 있거나 날짜 오기일 수 있음">기준일 이전 날짜</span>' : d.date == null ? '<span class="pill2 mut">날짜 미정</span>' : '<span class="st"></span>';
+      const stA = asisOf(l.im) ? (l.ab ? '<span class="pill2 grn" title="출발점(배분 시트 예정 딜)에 들어 있음 → 체크를 풀면 빠진 값">출발점 반영됨</span>' : l.held ? '<span class="pill2 mut" title="As-Is 기준일 이전 상환이거나 만기 상환과 같은 건 → 원장·만기에 이미 반영">원장에 이미 반영</span>' : null) : null;
+      const st = stA || l.held ? (stA || `<span class="pill2 amb" title="인벤토리 보유 딜의 만기 전 상환. Master IMA 시트 Gross에는 아직 없음 → 체크하면 반영">${d.led ? '상환 내역' : '조기상환'}</span>`) : l.inc ? '<span class="pill2 grn">Master 반영됨</span>' : d.date != null && d.date <= S.base ? '<span class="pill2 amb" title="기준일 이전·당일 인출 행: 이미 기표완료로 Master에 들어 있거나 날짜 오기일 수 있음">기준일 이전 날짜</span>' : d.date == null ? '<span class="pill2 mut">날짜 미정</span>' : '<span class="st"></span>';
       g += `<tr data-k="${d.row}" data-j="${j}" class="${dis ? 'off' : ''}${d.excl && !dis ? ' goal' : ''}"><td><input type="checkbox" ${l.on ? 'checked' : ''} ${dis} aria-label="${esc(simSel + ' ' + d.name)} ${l.held ? '상환 반영' : '기표 가정'}"></td>` +
         `<td class="d">${d.date != null ? fD(d.date).slice(2) : esc(d.dateTxt || '미정')}</td>` +
         `<td class="nm">${esc(d.name)} <span class="tag ${esc(d.type)}">${esc(d.type)}</span>${others ? `<div class="mut">같은 딜 다른 시리즈: ${esc(others)}</div>` : ''}</td>` +
-        `<td class="r"><input class="am" inputmode="decimal" value="${+(isN(l.amt) ? l.amt : l.a).toFixed(2)}" ${dis} aria-label="금액(억)"></td>` +
-        `<td class="r"><input class="rt" inputmode="decimal" value="${isN(d.rate) ? (d.rate * 100).toFixed(2) : ''}" placeholder="${d.excl ? '예: 9.00' : '%'}" ${dis} aria-label="금리 %"></td>` +
-        (l.held ? `<td class="tm"><span class="mut">보유 딜 「${esc(l.held.name)}」 만기 ${fD(l.held.mat)}까지 이자 대신 MMF</span></td>` : `<td class="tm"><input class="tmi" value="${esc(d.matTxt ?? (l.inc ? fD(l.inc.d1).slice(2) : (d.term || '')))}" placeholder="${d.excl ? '예: 3Y 또는 29-12-31' : '6M, 2Y, 27-06-30'}" ${dis} aria-label="기간 또는 만기일"><div class="mut mt" data-mt="${d.row}"></div></td>`) +
+        `<td class="r"><input class="am" inputmode="decimal" value="${+(isN(l.amt) ? l.amt : l.ab ? Math.abs(l.ab.a) : l.a).toFixed(2)}" ${dis} aria-label="금액(억)"></td>` +
+        `<td class="r"><input class="rt" inputmode="decimal" value="${(() => { const rv = l.ab && d.rate === d.rateInit ? l.ab.r : d.rate; return isN(rv) ? (rv * 100).toFixed(2) : ''; })()}" placeholder="${d.excl ? '예: 9.00' : '%'}" ${dis} aria-label="금리 %"></td>` +
+        (l.held ? `<td class="tm"><span class="mut">보유 딜 「${esc(l.held.name)}」 만기 ${fD(l.held.mat)}까지 이자 대신 MMF</span></td>` : `<td class="tm"><input class="tmi" value="${esc(d.matTxt ?? (l.ab ? fD(Math.min(l.ab.Dm, asisPrep(asisOf(l.im)).sale)).slice(2) : l.inc ? fD(l.inc.d1).slice(2) : (d.term || '')))}" placeholder="${d.excl ? '예: 3Y 또는 29-12-31' : '6M, 2Y, 27-06-30'}" ${dis} aria-label="기간 또는 만기일"><div class="mut mt" data-mt="${d.row}"></div></td>`) +
         `<td><span class="src">${/^pim/i.test(l.src || '') ? 'PIMCO' : 'MMF'}</span></td>` +
         `<td class="r"><span class="eff"></span></td><td>${st}</td></tr>`;
     });
@@ -1967,7 +2884,112 @@ const APP = (() => {
     items.forEach(x => { if (x.side !== '국내') return; const m = plainNm(x.name); let k = 0; while (k < n.length && k < m.length && n[k] === m[k]) k++; if (k > bl) { bl = k; best = x; } });
     return best;
   }
+  // As-Is 시리즈: 보유자산 = AsIs_시리즈 3. 보유자산(원장 잔액·금리·종료일), 예정 딜 = 엔진 5. 배분계획 '예정' 행, 기대수익률 = 엔진 일별 계산 (11-25)
+  function g2StateAsIs(X, AA) {
+    const V = AA.V, base = S.base, iso = fD, mon = d => (d - base) / (365 / 12), notes = [];
+    const mat = isoSer(V.matdt), sale = isoSer(V.sale), T = Math.max(1, mon(mat)), rr = V.rr, EBW = 0, EBX = 0.15;
+    const exOf = d => { const ex = d != null && d < sale ? d : sale; return { exit: Math.min(T, Math.max(0, mon(ex))), exitd: ex < sale ? iso(ex) : '' }; };
+    const sumP = f => AA.A.filter(f).reduce((t, a) => t + (isN(a.principal) ? a.principal : 0), 0);
+    const assets = [];
+    const mmfRow = { id: 'mmf', name: 'MMF·MMDA (원장)', type: 'MMF', status: '-', rate: rr, worst: rr, best: rr, er: rr, amt: V.mmf0, buf: isN(V.buf) ? V.buf : V.mmf0, eb: false, draw: '', mat: '', dur: 0, exit: T, cls: '기타' };
+    const pimRow = { id: 'pim', name: '유동성펀드 PIMCO (원장)', type: '유동성', liq: true, status: '-', rate: V.prate, worst: V.prate, best: V.prate, er: V.prate, amt: sumP(a => a.cls === '유동성펀드'), eb: false, draw: '', mat: '', dur: 0, exit: T, cls: '기타' };
+    assets.push(mmfRow); if (pimRow.amt) assets.push(pimRow);
+    // 원장 종목 ↔ 인벤토리 딜 (이름 앞부분 4자 이상 같고 금리 같음 → 없으면 금리·만기 같음)
+    const HELD = (INV && INV.items[X]) || [], used = new Set();
+    const nk = t => String(t || '').replace(/\(.*?\)/g, '').replace(/\s|주식회사|㈜/g, '').toLowerCase();
+    const pre = (a, b) => { let l = 0; while (l < a.length && l < b.length && a[l] === b[l]) l++; return l; };
+    const findInv = a => {
+      const k = nk(a.name), r = isN(a.rate) ? a.rate : 0, m = a.maturity ? isoSer(a.maturity) : null;
+      const okR = x => Math.abs((isN(x.rate) ? x.rate : 0) - r) <= 1e-6;
+      const byName = reuse => { let bi = -1, bl = 3; HELD.forEach((x, i) => { if ((!reuse && used.has(i)) || !okR(x)) return; const l = pre(k, nk(x.name)); if (l > bl) { bl = l; bi = i; } }); return bi; };
+      const byMat = reuse => m == null ? -1 : HELD.findIndex((x, i) => (reuse || !used.has(i)) && okR(x) && isN(x.mat) && Math.abs(x.mat - m) <= 1);
+      let bi = byName(false); if (bi < 0) bi = byMat(false);
+      if (bi < 0) bi = byName(true); if (bi < 0) bi = byMat(true);   // CP처럼 원장에서 여러 줄로 나뉜 종목 → 같은 인벤토리 딜에 묶음
+      return bi;
+    };
+    const plan = AA.P.filter(p => p.status === '예정' && isN(p.amt) && p.amt !== 0 && p.date);
+    const reps = plan.filter(p => p.amt < 0).map(p => ({ p, k: nk(p.deal), F: isoSer(p.date), left: -p.amt }));
+    const unk = [];
+    // 원장 종목 → 같은 딜(인벤토리 연결·금리·종료일 같음)끼리 합쳐 한 행
+    const G = [];
+    AA.A.forEach((a, i) => {
+      if (a.cls === '유동성' || a.cls === '유동성펀드' || !(a.principal > 0)) return;
+      const j = findInv(a), x = j >= 0 ? HELD[j] : null; if (j >= 0) used.add(j);
+      const r = isN(a.rate) ? a.rate : 0, endS = a.end ? isoSer(a.end) : sale, mS = a.maturity ? isoSer(a.maturity) : null;
+      const g = x && G.find(o => o.x === x && Math.abs(o.r - r) < 1e-9 && o.endS === endS && o.mS === mS);
+      if (g) { g.amt += a.principal; g.n++; return; }
+      if (!x) unk.push(a.name);
+      G.push({ i, a, x, r, endS, mS, amt: a.principal, n: 1 });
+    });
+    G.forEach(({ i, a, x, r, endS, mS, amt: amt0, n }) => {
+      const nm = (x ? x.name : a.name) + (n > 1 ? ` (원장 ${n}건)` : ''), glob = x ? x.side !== '국내' : false, stock = !x && /주식/.test(a.cls);
+      let kind = glob ? '해외펀드' : stock ? '기타' : g2Kind(nm, x ? x.cat : '', x ? x.sub : (a.cls === 'CP' ? 'CP' : ''));
+      if (!x && a.cls === 'CP') kind = 'CP';
+      const cls = glob || stock ? '기타' : x ? g2Cls(x.cat) : '기업금융';
+      const dur = kind === '메자닌' ? 0.02 : !glob && mS != null ? Math.max(0, (mS - base) / 365) : 0.25;
+      const mk = (id, name, amt, ex, lab) => ({ id, name, type: kind, eb: false, status: '기표완료', amt, rate: r, worst: r, best: r, er: r, draw: iso(base), mat: '', cls, dur, src: glob ? '해외' : '국내',
+        ...exOf(ex), kend: ex != null && ex < sale ? iso(ex) : '', kendLab: lab, asis: a.key, ...(() => { const h = heldSchedOf(AA, a, x ? x.name : ''); return { cyc: h.cyc, cycD: h.cycD || 0, anc: h.anc, cycHow: h.how }; })() });
+      let rem = amt0; const tags = [];
+      const hit = q => q.k.includes(nk(a.name)) || (x && q.k.includes(nk(x.name))) || pre(q.k, nk(x ? x.name : a.name)) >= 3;   // 이름 앞 3자 같아도 연결 (배분 시트 표기 차이)
+      reps.filter(q => q.left > 0.5 && /상환/.test(q.p.deal) && hit(q)).forEach(q => {
+        const take = Math.min(q.left, rem); if (take <= 0.5) return; q.left -= take; q.hit = nm;
+        if (take >= rem - 0.5) { rem = 0; assets.push(mk('h' + i, `${nm} (조기상환 ${fD(q.F).slice(5)})`, take, q.F, '조기상환')); return; }
+        rem -= take; assets.push(mk('h' + i + 'r' + q.p.row, `${nm} (일부상환 ${fD(q.F).slice(5)})`, take, q.F, '상환')); tags.push(`잔액 ${amt(rem)}억`);
+      });
+      if (rem > 0.5) assets.push(mk('h' + i, nm + (tags.length ? ` (${tags.join(', ')})` : '') + (kind === '메자닌' ? ' — 평가 반영' : ''), rem, endS < sale ? endS : null, endS < sale ? (mS != null && endS < mS ? '조기상환' : '만기') : ''));
+    });
+    reps.filter(q => q.left > 0.5).forEach(q => notes.push(/상환/.test(q.p.deal) ? `엔진 배분계획 ${q.p.row}행 「${esc(q.p.deal)}」 ${amt(-q.p.amt)}억 상환: 원장 보유 종목과 이름이 맞지 않아 표에는 나누지 않음 (기대수익률에는 엔진대로 반영됨)` : `엔진 배분계획 ${q.p.row}행 「${esc(q.p.deal)}」 −${amt(-q.p.amt)}억(${fD(q.F)}): 딜 상환이 아닌 현금 조정 행(같은 날 PIMCO 상환·환매와 짝) — 기대수익률에는 엔진대로 반영됨`));
+    if (unk.length) notes.push(`인벤토리에서 못 찾은 원장 종목 ${unk.length}건(${unk.map(esc).join(', ')}) → 원장 이름 그대로 표시, 분류는 기업금융(주식은 기타)`);
+    // 예정 딜 (엔진 배분계획 '예정' 양수 행). 같은 딜·같은 날 행은 합침
+    const grp = [];
+    asisTB(AA); const PQ = asisPrep(AA).plan;
+    plan.filter(p => p.amt > 0).forEach(p => {
+      const q = PQ.find(z => z.row === p.row && Math.abs(z.a - p.amt) < 1e-9) || {};
+      const F = isoSer(p.date), Dm = p.end ? isoSer(p.end) : sale;
+      const er = isN(q.rEng) ? q.rEng : isN(q.r) ? q.r : 0, r = isN(q.r) ? q.r : er;   // er = 엔진 금리(엑셀 그대로), r = To-be 규칙 금리
+      const g = grp.find(o => o.deal === p.deal && o.F === F && o.Dm === Dm && o.src === p.funding && Math.abs(o.r - r) < 1e-9 && Math.abs(o.er - er) < 1e-9);
+      if (g) { g.amt += p.amt; g.rows.push(p.row); } else grp.push({ deal: p.deal, F, Dm, src: p.funding, r, er, how: q.how || '', cyc: q.cyc, anc: q.anc, cycHow: q.cycHow, tbd: !!p.rate_tbd, amt: p.amt, rows: [p.row] });
+    });
+    let tbd = 0; const xfer = [], rules = []; const liq = { mmf0: V.mmf0, pim0: pimRow.amt, mmfPlan: 0, pimPlan: 0, xfer: 0, buf: V.buf, lmin: V.lmin, ldt: V.ldt, lbelow: V.lbelow };
+    grp.forEach((o, k) => {
+      if (/pimco|핌코/i.test(o.deal) && /상환|환매|환입/.test(o.deal)) {   // PIMCO → MMF 이동 (유동성끼리 옮김, 딜 아님)
+        pimRow.amt -= o.amt; mmfRow.amt += o.amt; liq.xfer += o.amt; xfer.push(`${fD(o.F)} 「${esc(o.deal)}」 ${amt(o.amt)}억`); return;
+      }
+      const d = SIM ? SIM.deals.find(q => o.rows.includes(q.row)) : null;
+      const l = d ? d.legs.find(q => q.im === X) : null, inc = l && l.inc ? l.inc : null;
+      const ip = inc ? ((INV && INV.plan[X] || []).find(q => plainNm(q.name) === plainNm(inc.name)) || {}) : {};
+      const name = inc && plainNm(inc.name) !== plainNm(o.deal) ? `${inc.name} (${o.deal})` : o.deal;
+      const kind = d && d.type === 'Mez' ? '메자닌' : inc ? g2Kind(inc.name, ip.cat, ip.sub) : d && d.type === 'Global' ? '해외펀드' : g2Kind(o.deal, '', '');
+      const eb = kind === '메자닌', status = inc ? '승인완료/인출대기' : d && d.excl ? '발굴필요' : '검토 중';
+      const cls = d && d.type === 'Global' ? '기타' : /PF/.test(o.deal) ? '부동산' : inc ? g2Cls(ip.cat) : '기업금융';
+      const yrs = (Math.min(o.Dm, sale) - o.F) / 365;
+      if (o.tbd) tbd++;
+      if (o.how && o.how !== '배분 시트 금리') rules.push(`「${esc(name)}」 ${o.how}`);
+      assets.push({ id: 'n' + o.rows.join('_'), name, type: kind, eb, status, amt: o.amt, rate: o.r, worst: eb ? EBW : o.r, best: eb ? EBX : o.r, er: o.er, tbd: o.tbd, plan: true, cyc: o.cyc, anc: o.anc, cycHow: o.cycHow,
+        draw: iso(o.F), mat: +(Math.max(0, (o.Dm - o.F) / 365)).toFixed(2), ...exOf(o.Dm), cls, dur: eb ? 0.02 : Math.max(0, yrs), fsrc: o.src, rows: o.rows });
+      if (/^pim/i.test(o.src || '')) { pimRow.amt -= o.amt; liq.pimPlan += o.amt; } else { mmfRow.amt -= o.amt; liq.mmfPlan += o.amt; }
+    });
+    { const L = assets.filter(a => a.cycHow && (+a.rate || 0) > 0).map(a => `${esc(a.name.replace(/ \(.*$/, ''))} ${cycTxt(a)}${a.anc ? ' (다음 ' + fD(a.anc).slice(5) + ')' : ''}`);
+      const irr = assets.filter(a => a.cycD).map(a => esc(a.name));
+      notes.push(`<b>현금흐름(v2.1)</b>: 수익은 매일 쌓고(수익률 기준), 현금은 이자·분배금 지급일에만 MMF로 들어와 그때부터 재투자(그래서 엑셀·Html 전용 값보다 0.01%p 안팎 낮음). 기표 완료 딜 주기 = 원장 이자 수납·분배금 이력(없으면 대출 분기 · 펀드 매월 · CP 만기 일시), 기표 예정 딜 = 대출 분기 후취 · 펀드 매월 · CP·메자닌 만기 일시 기본값. 각 시리즈 시트 AY~BA열(지급 주기 직접 입력)에 딜명·주기를 적으면 그 값 사용. ` + (irr.length ? `<b>간격 불규칙</b>(확인 필요): ${irr.join(', ')}. ` : '') + `딜별: ${L.join(' · ')}`); }
+    if (xfer.length) notes.push(`PIMCO → MMF 이동 ${xfer.length}건(${xfer.join(', ')}): 딜이 아니라 유동성 행끼리 옮긴 것으로 표시 (PIMCO 행 −, MMF 행 +)`);
+    assets.forEach(a => { a.amt = Math.round(a.amt * 10) / 10; if (a.buf != null) a.buf = Math.round(a.buf * 10) / 10; });
+    const raise = assets.reduce((t, a) => t + a.amt, 0);
+    const P = FUND[X] || {};
+    const note = `<b>기표 완료 딜 = 회사 원장(${esc(AA.sheetName || ('AsIs_' + X))} 엔진, 기준일 ${esc(V.cut)}) · 기표 예정 딜 = 배분 시트(To-be 금리 규칙) · 두 부분의 현금흐름을 일별로 합쳐 재투자(${pct(rr, 2)})·보수를 한 번에 계산</b>. 기간 = 설정일 ${esc(V.setdt)} ~ 만기 ${esc(V.matdt)}, 연환산. ` +
+      `기표 완료 부분 = 실적(설정~기준일) ${amt(V.act)}억 + 보유 딜 만기(또는 매각일 ${esc(V.sale)})까지 이자·CP 상각·분배금·평가 변동 추정 ${amt(V.a_inc + V.a_ev)}억 (대리님 엔진 방식 그대로). ` +
+      `기표 예정 부분 = 배분 시트 기준일 이후 행(신규·상환·PIMCO 재원). 금리 = 엑셀 값(배분 시트 금리 · S3~G2 배분 시트 엔진 보정(BA~BD열) · 금리 미정 공통 금리 = 시리즈 시트 F6 ${pct(V.sc_drate || 0, 1)}). 엑셀에 금리가 없을 때만 To-be 규칙(메자닌 10%, 금리 미정 MMF ${pct(isN((FUND[X] || {}).mmf) ? FUND[X].mmf : 0.027, 1)}). 메자닌은 Worst 0% · Best 15%. PIMCO 재원 딜은 그만큼 PIMCO ${pct(V.prate, 0)} 수익을 포기. ` +
+      (rules.length ? `배분 시트 금리가 아닌 딜: ${rules.join(' · ')}. ` : '') +
+      `표에서 금리·금액·인출일·청산월을 바꾸거나 딜을 추가·삭제하면 그 차이만 같은 일별 방식으로 다시 계산합니다. ` +
+      `보유 자산 = 원장 투자원금(잔액) · 금리 · 종료일, 이름·분류는 인벤토리에서 찾아 붙임. MMF = 원장 기준일 MMF·예금 ${amt(V.mmf0)}억, PIMCO = 원장 원금 합계, 예정 딜 재원만큼 차감. ` +
+      `엑셀 ${esc(AA.sheetName || ('AsIs_' + X))} 시트 결과 Gross ${pct(V.g_ann, 2)} · 고객 ${pct(V.c_ann, 2)} (Html 전용 시트와 같은 값). 표 아래 '계 / 남은 기간 수익률'은 기준일~만기 남은 기간만 본 참고값. 보수 ${pct(V.fee, 2)}·기준수익률 ${pct(V.base, 2)}·고객 몫 ${pct(V.csh, 0)} = ${esc(AA.sheetName || ('AsIs_' + X))} 설정값.` +
+      (notes.length ? '<br>' + notes.join('<br>') : '');
+    const asis = { V: { net: V.net, feeacc: V.feeacc, fee_t: V.fee_t, oth_t: V.oth_t, amt: V.amt, days: V.days, base: V.base, csh: V.csh, rr: V.rr, fee: V.fee, prate: V.prate, g_ann: V.g_ann, c_ann: V.c_ann, n_ann: V.n_ann },
+      d0: isoSer(AA.D[0].date), sale, mmf: AA.D.map(o => Math.round(o.mmf * 1e6) / 1e6), cut: V.cut, ser: X, liq, dp: (() => { const imd = (S.ima || []).find(x => x.name === X); return { d: S.daily ? S.daily.dates : [], v: S.daily && S.daily.B.rows[X] ? S.daily.B.rows[X] : [], m: S.months || [], mv: imd && imd.B ? imd.B.vals : [], cur: imd && imd.B ? imd.B.cur : null }; })(), plan: asisPrep(AA).plan.map(q => ({ a: q.a, r: isN(q.rEng) ? q.rEng : q.r, F: q.F, Dm: q.Dm, src: q.src, cyc: q.cyc, anc: q.anc })), T0: (asisCashBase(AA) || []).map(x => Math.round(x * 1e6) / 1e6) };
+    return { _warns: [], name: X, asOf: iso(base), T: +T.toFixed(3), mmf: rr, fee: V.fee, hurdle: V.base, share: 1 - V.csh, scen: {}, assets, fills: [], start: iso(base), raise, note, asis };
+  }
   function g2State(X) {
+    { const AA = asisOf(X); if (AA) return g2StateAsIs(X, AA); }
     const P = FUND[X]; if (!P) return null;
     const base = S.base, iso = fD, mon = d => (d - base) / (365 / 12);
     const T = Math.max(1, mon(P.mat)), cashM = Math.min(T, Math.max(0, mon(P.cash)));
@@ -2055,15 +3077,98 @@ const APP = (() => {
       `드라이파우더 = 운용규모 − 인출된 자산 − 현금 버퍼(AUM 5% ${amt(L0.buf || 0)}억) − 승인 브릿지 = Html 전용 시트 기준 B와 같은 정의(PIMCO 포함). 새 딜 재원은 배분 시트 투자재원대로 MMF 또는 PIMCO 행에서 차감 (MMF가 음수면 만기 회수금으로 충당한다는 뜻).` + (notes.length ? '<br>' + notes.join('<br>') : '');
     return { _warns: warns, name: X, asOf: iso(base), T: +T.toFixed(3), mmf, fee: isN(P.fee) ? P.fee : 0, hurdle: isN(P.hurdle) ? P.hurdle : 0, share: isN(P.share) ? 1 - P.share : 0, scen: {}, assets, fills: [], start: iso(base), raise, note };
   }
+
+  // ---------- 수익 추정 (As-Is + To-be): AsIs_시리즈 엔진 시트 저장값 → 대리님 시나리오 화면(템플릿) ----------
+  let ASIS = {}, asisSel = null;
+  const ASIS_SERIES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'G1'];   // 전 호수 As-Is 적용 (11-25 사용자 요청)
+  const AS_KEYS = ['name', 'ferow', 'cut_f', 'fsrow', 'cut', 'setdt', 'matdt', 'sale', 'days', 'amt', 'ret', 'nav0', 'cash0', 'fm', 'fs', 'fa', 'fee', 'feeacc', 'othacc', 'othd_m', 'othd', 'base', 'csh', 'rr_m', 'rr', 'buf', 'mmf0', 'prate'];
+  const AS_MONEY = new Set(['amt', 'ret', 'nav0', 'cash0', 'feeacc', 'othacc', 'othd_m', 'othd', 'buf', 'mmf0']);
+  const AS_DATE = new Set(['cut_f', 'cut', 'setdt', 'matdt', 'sale', 'ldt']);
+  const AS_RES = ['act', 'a_inc', 'a_ev', 'p_inc', 'p_pim', 'reinv', 'fee_t', 'oth_t', 'est', 'net', 'chk', 'n_ann', 'g_ann', 'b_amt', 'cust', 'mgr', 'c_ann', 'c_cmp', 'bufm', 'asis', 'asis_a', 'l0', 'lmin', 'ldt', 'lbelow', 'lneg', 'k_cut', 'k_asset', 'k_div', 'k_rate', 'k_skip', 'k_auto', 'k_val', 'k_lneg'];
+  const iso = v => isN(v) && v > 20000 ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10) : null;
+  function parseAsIs(sh, ser) {
+    if (!sh) return null;
+    const v = k => { const x = sh.v(k); return x && typeof x === 'object' ? null : x; };
+    const nz = x => x === '' || x == null ? null : x;
+    const S = [];
+    AS_KEYS.forEach((k, i) => { let x = nz(v('B' + (4 + i))); if (AS_DATE.has(k)) x = iso(x); else if (AS_MONEY.has(k) && isN(x)) x = x / 1e8; S.push({ key: k, value: x }); });
+    AS_RES.forEach((k, i) => { let x = nz(v('B' + (34 + i))); if (AS_DATE.has(k)) x = iso(x); S.push({ key: k, value: x }); });
+    [['sc_lump', 'G5'], ['sc_drate', 'G6'], ['sc_cbg', 'G9'], ['sc_total', 'G10']].forEach(([k, a]) => S.push({ key: k, value: nz(v(a)) }));
+    const V = Object.fromEntries(S.map(o => [o.key, o.value]));
+    if (!isN(V.net) || !V.setdt || !V.cut) return null;
+    const hdr = (row, c1) => { const m = {}; for (let c = 1; c <= c1; c++) { const t = txt(v(L(c) + row)); if (t && !(t in m)) m[t] = L(c); } return m; };
+    // 3. 기준일 보유자산 (80행 머리글)
+    const H = hdr(80, 37), g = (r, h) => H[h] ? v(H[h] + r) : null, e8 = (r, h) => { const x = g(r, h); return isN(x) ? x / 1e8 : null; }, num = (r, h) => { const x = g(r, h); return isN(x) ? x : null; };
+    const A = [];
+    for (let r = 81; r <= 140; r++) {
+      const no = g(r, 'No'), key = g(r, '키'); if (!isN(no) || !key) continue;
+      const nm0 = txt(g(r, '자산명')), type = txt(g(r, '종목유형'));
+      A.push({ no: Math.round(no), type, cls: txt(g(r, '구분')), key: String(key), name: nm0 ? nm0.replace(/^IMA\s*[^)]*\)\s*/, '') : type + ' ' + key,
+        principal: e8(r, '투자원금'), eval: e8(r, '총평가'), rate: num(r, '수익률'), maturity: iso(g(r, '만기')), end: iso(g(r, '종료일')), factor: num(r, '평가계수'),
+        cur_eval: e8(r, '현재 평가'), est_inc: e8(r, '추정 수익'), ev_chg: e8(r, '평가 변동'), end_cash: e8(r, '종료 현금'), check: txt(g(r, '조건 점검')), origin: txt(g(r, '조건 출처')),
+        sale_eval_eok: num(r, '기본 매각시 평가손익 (억)') });
+    }
+    // 5. 배분계획 (167행 머리글)
+    const P0 = hdr(167, 16), p = (r, h) => P0[h] ? v(P0[h] + r) : null, P = [];
+    for (let r = 168; r <= 277; r++) {
+      const row = p(r, '원천행'), deal = txt(p(r, '딜명')); if (!isN(row) || row <= 0 || !deal) continue;
+      const ei = p(r, '추정 수익'), pc = p(r, 'PIMCO 재원 비용');
+      P.push({ row: Math.round(row), deal, amt: p(r, '금액(억)'), funding: txt(p(r, '재원')), date: iso(p(r, '실행일')), status: txt(p(r, '상태')), end: iso(p(r, '종료일')),
+        est_inc: (isN(ei) ? ei : 0) / 1e8, pimco_cost: (isN(pc) ? pc : 0) / 1e8, rate_tbd: p(r, '금리 미정') === 1 ? '금리 미정' : '' });
+    }
+    // 6. 일별 (281행 머리글, 282행~)
+    const D = [];
+    for (let r = 282; r <= sh.lastRow; r++) {
+      const d = v('A' + r); if (!isN(d) || d < 20000) break;
+      const f = c => { const x = v(c + r); return (isN(x) ? x : 0) / 1e8; };
+      D.push({ date: iso(d), income: f('B'), ev: f('C'), flow: f('D'), reinv: f('E'), mmf: f('F'), fee: f('G'), oth: f('H'), nav: f('I') });
+    }
+    if (D.length < 2 || !A.length) return null;
+    return { ser, S, A, P, D, V };
+  }
+  function asisInit() {
+    const names = Object.keys(ASIS);
+    if (!names.length) {
+      $('asissum').innerHTML = ''; $('asissel').innerHTML = '<span class="mut">이 Master에는 As-Is 엔진 시트(AsIs_S1 …)가 없습니다. v2 Master 파일을 올려 주세요.</span>';
+      $('asisframe').hidden = true; return;
+    }
+    $('asisframe').hidden = false;
+    if (!names.includes(asisSel)) asisSel = names[0];
+    const one = names.length === 1;
+    $('asissel').hidden = one;
+    // 전체 요약 (엔진 저장값 = 엑셀 Base)
+    const rows = names.map(n => { const V = ASIS[n].V; return { n, V }; });
+    const tot = k => rows.reduce((s, r) => s + (isN(r.V[k]) ? r.V[k] : 0), 0);
+    const pc2 = x => isN(x) ? (x * 100).toFixed(2) + '%' : '-', ek = x => isN(x) ? (Math.round(x * 10) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-';
+    const cutAll = [...new Set(rows.map(r => r.V.cut))].join(', ');
+    $('asissum').innerHTML = one ? '' : `<div class="asissum"><table><tr><th class="l">시리즈 <span class="tag">(As-Is 기준일 ${esc(cutAll)})</span></th><th>설정금액(억)</th><th>① 실적 손익</th><th>보유 딜 추정 (②+③)</th><th>예정 딜 (④+⑤)</th><th>재투자 ⑥</th><th>보수 (⑦+⑧)</th><th>총 순손익</th><th>Gross (연)</th><th>고객 (연)</th><th>4% 여력</th><th>금리 미정</th><th>점검</th></tr>` +
+      rows.map(({ n, V }) => `<tr data-n="${esc(n)}" class="${n === asisSel ? 'on' : ''}"><td class="l"><b>${esc(n)}</b> <span class="tag">${esc(V.name || '')}</span></td><td>${ek(V.amt)}</td><td>${ek(V.act)}</td><td>${ek(V.a_inc + V.a_ev)}</td><td class="${V.p_inc + V.p_pim < 0 ? 'bad' : ''}">${ek(V.p_inc + V.p_pim)}</td><td>${ek(V.reinv)}</td><td class="bad">${ek(V.fee_t + V.oth_t)}</td><td><b>${ek(V.net)}</b></td><td><b>${pc2(V.g_ann)}</b></td><td class="${V.c_ann < V.base ? 'bad' : ''}">${pc2(V.c_ann)}</td><td class="${V.bufm < 0 ? 'bad' : ''}">${ek(V.bufm)}</td><td>${V.k_rate ? V.k_rate + '건' : '-'}</td><td class="${V.k_val !== '정상' || V.k_lneg !== '정상' ? 'bad' : ''}">${esc(V.k_val === '정상' && V.k_lneg === '정상' ? '정상' : '확인')}</td></tr>`).join('') +
+      `<tr class="tot"><td class="l">합계</td><td>${ek(tot('amt'))}</td><td>${ek(tot('act'))}</td><td>${ek(tot('a_inc') + tot('a_ev'))}</td><td>${ek(tot('p_inc') + tot('p_pim'))}</td><td>${ek(tot('reinv'))}</td><td class="bad">${ek(tot('fee_t') + tot('oth_t'))}</td><td>${ek(tot('net'))}</td><td></td><td></td><td>${ek(tot('bufm'))}</td><td>${tot('k_rate') ? tot('k_rate') + '건' : '-'}</td><td></td></tr></table></div>
+      <div class="note" style="margin:-4px 0 12px;font-size:12px;color:var(--ink3);line-height:1.6">엑셀 Base = 각 AsIs_시리즈 시트 저장값(억원). 실적 = As-Is 이익잉여금(설정~기준일). 보유 딜 = 기준일 보유자산 이자·CP 상각·분배금 + 평가 변동. 예정 딜 = 배분 시트 기준일 이후 행(신규·상환·PIMCO 재원 포기). 금리 미정 딜은 0%로 들어가 있으니 아래 화면 '가정 입력'에서 금리를 넣어 보세요.</div>`;
+    document.querySelectorAll('#asissum tr[data-n]').forEach(tr => tr.onclick = () => { asisSel = tr.dataset.n; asisInit(); });
+    $('asissel').innerHTML = names.map(n => `<button data-n="${esc(n)}" class="${n === asisSel ? 'on' : ''}">${esc(n)}</button>`).join('');
+    document.querySelectorAll('#asissel button').forEach(b => b.onclick = () => { asisSel = b.dataset.n; asisInit(); });
+    const W = [];
+    names.forEach(n => { const V = ASIS[n].V; if (V.k_asset > 0) W.push(`${n}: 자산 조건 이상 ${V.k_asset}건 (시리즈 시트 딜 연결표 AM~AW에 딜번호 연결 필요할 수 있음)`); if (V.k_lneg !== '정상') W.push(`${n}: MMF·예금 음수 구간 (자금 부족)`); });
+    $('asiswarn').hidden = !W.length; $('asiswarn').innerHTML = W.length ? `<b>확인 필요 ${W.length}건</b><ul>${W.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+    const st = ASIS[asisSel]; const data = { S: st.S, A: st.A, P: st.P, D: st.D, ser: asisSel, src: fileName };
+    const tpl = document.getElementById('asistpl').textContent.replace(/<\\\/script/g, '</script');
+    $('asisframe').srcdoc = tpl.replace('__STATE__', JSON.stringify(data).replace(/</g, '\\u003c'));
+  }
+  window.addEventListener('message', e => { if (e.data && e.data.asish && e.source === $('asisframe').contentWindow) $('asisframe').style.height = (e.data.asish + 16) + 'px'; });
+
   let g2Sel = null;
   function g2Init() {
     const names = S.ima.filter(im => FUND[im.name]).map(im => im.name);
     if (!names.length) { $('g2sel').innerHTML = '<span class="mut">IMA 시트를 읽지 못했습니다</span>'; return; }
-    if (!names.includes(g2Sel)) g2Sel = names.includes('S2') ? 'S2' : names[0];
+    if (!names.includes(g2Sel)) g2Sel = names.find(n => asisOf(n)) || (names.includes('S2') ? 'S2' : names[0]);
     $('g2sel').innerHTML = names.map(n => `<button data-n="${esc(n)}" class="${n === g2Sel ? 'on' : ''}">${esc(n)}</button>`).join('') +
       '';
     document.querySelectorAll('#g2sel button').forEach(b => b.onclick = () => { g2Sel = b.dataset.n; g2Init(); });
     const st = g2State(g2Sel); window.__G2 = st;
+    const gi = $('g2info'); gi.hidden = !(st && st.asis); gi.innerHTML = st && st.asis ? `<details${G2INFO_OPEN ? ' open' : ''}><summary>계산 기준 설명 — 기표 완료 딜 · 기표 예정 딜 · 현금흐름(v2.1) <span class="g2more">펼치기</span></summary><div class="g2body">${st.note}</div></details>` : '';
+    { const d = gi.querySelector('details'); if (d) d.ontoggle = () => { G2INFO_OPEN = d.open; }; }
+    $('g2sub').textContent = st && st.asis ? '기표 완료 딜 = 회사 원장 · 기표 예정 딜 = 배분 시트 · 이자·분배금은 지급일에 현금으로 (v2.1)' : 'Master 기준일 보유·배분 딜로 자동 생성';
     const ws = (st && st._warns) || [], wb = $('g2warn');
     wb.hidden = !ws.length; wb.innerHTML = ws.length ? `<b>확인 필요 ${ws.length}건</b> (배분 시트 상환 행)<ul>${ws.map(w => `<li>${w}</li>`).join('')}</ul>` : '';
     let tpl = document.getElementById('g2tpl').textContent.replace(/<\\\/script/g, '</script');
@@ -2078,6 +3183,7 @@ const APP = (() => {
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
   const fDw = s => { const d = toD(s); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${DOW[d.getUTCDay()]})`; };
   const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('ko-KR');
+  const sgn1 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const short = (t, k) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > k ? t.slice(0, k) + '…' : t; };
   const niceStep = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw); };
   // 한 시리즈(IMA 1개 또는 전체)의 날짜별 값과 그날 일정
@@ -2121,6 +3227,12 @@ const APP = (() => {
         if (dup) { dup.inv = x.name; dup.plan = true; return; }
         ev[i].push({ k: 'pmat', ima: nm, name: x.name + ' 만기', type: x.cat, v: x.amt, d: x.mat });
       }); });
+    // 이자·분배금 수령 (엑셀 시리즈 시트 지급일정, 지급일 기준) — 기준 B에 들어 있음
+    if (PAYS) names.forEach(nm => (PAYS.bySer[nm] || []).forEach(o => o.ev.forEach(p => {
+      if (p.d <= S.base || p.d < ds[0] || p.d > ds[n - 1] || Math.abs(p.a) < 0.005) return;
+      const i = at(p.d); if (i < 0) return;
+      ev[i].push({ k: 'int', ima: nm, name: `${o.name} ${p.a < 0 ? '이자 감소(상환)' : '이자·분배금'}`, type: '이자', v: p.a, d: p.d });
+    })));
     // 배분 시트 상환 1건 = 인벤토리 만기 여러 건 합계(같은 날·같은 IMA)면 상환 쪽 하나로 묶음
     ev.forEach(e => e.filter(x => x.k === 'rep' && !x.excl && !x.inv).forEach(r => {
       const ms = e.filter(x => (x.k === 'mat' || x.k === 'pmat') && x.ima === r.ima), sm = ms.reduce((t, x) => t + x.v, 0);
@@ -2141,7 +3253,21 @@ const APP = (() => {
       return { d, i, b, a, dB, dA, ev: e, out: i > 0 ? out : 0, inn, gap: i > 0 && (inn > 0.5 || listed > 0.5) && Math.abs(inn - listed) > 0.5 };
     });
     const im = all ? null : S.ima.find(x => x.name === name);
-    return { name, all, ds, n, B, A, days, cashI: im && im.cash ? at(im.cash) : -1, cash: im ? im.cash : null, mat: im ? im.mat : null, aum: all ? col(S.dtot, '운용금액') : im ? aumOf(im) : null };
+    const AS = all ? null : asisDP(name, ds);
+    return { name, all, ds, n, B, A, AS, days, cashI: im && im.cash ? at(im.cash) : -1, cash: im ? im.cash : null, mat: im ? im.mat : null, aum: all ? col(S.dtot, '운용금액') : im ? aumOf(im) : null };
+  }
+  function asisDP(name, ds) {   // As-Is 엔진 일별 MMF·예금 + 유동성펀드(PIMCO) 잔액 (억원), 엔진 기간 밖은 빈칸
+    const A = asisOf(name); if (!A) return null;
+    const X = asisPrep(A), V = X.V;
+    const liq0 = A.A.filter(a => a.cls === '유동성펀드').reduce((t, a) => t + (a.eval || 0), 0);
+    const pimDeals = X.plan.filter(p => /^pim/i.test(String(p.src || '')));
+    const dc = asisRun(A, []).dc;   // 예정 딜 To-be 금리 반영분 (엔진 대비 MMF 차이)
+    const vals = ds.map(d => { const i = X.idx[d]; if (i == null) return null;
+      const pim = d >= X.sale ? 0 : liq0 - pimDeals.filter(p => p.F <= d).reduce((t, p) => t + p.a, 0);
+      return A.D[i].mmf + dc[i] + pim - V.buf; });
+    const mm = ds.map(d => { const i = X.idx[d]; return i == null ? null : A.D[i].mmf + dc[i]; });
+    const pimv = ds.map(d => { const i = X.idx[d]; return i == null ? null : (d >= X.sale ? 0 : liq0 - pimDeals.filter(p => p.F <= d).reduce((t, p) => t + p.a, 0)); });
+    return { vals, mmf: mm, pim: pimv, buf: V.buf, cut: V.cut };
   }
   function dStats(X) {
     const vb = X.B.map((v, i) => ({ v, i })).filter(q => isN(q.v));
@@ -2154,7 +3280,7 @@ const APP = (() => {
     $('dsm').innerHTML = names.map(nm => {
       const X = dSeries(nm), st = dStats(X);
       return `<button class="dsm-c${nm === dsel ? ' on' : ''}" data-n="${esc(nm)}" aria-label="${esc(nm)} 일별 DP 크게 보기">
-        <div class="t"><b>${esc(nm)}</b><span>${amt(st.cur)} → ${st.last ? amt(st.last.v) : '—'}억</span></div>
+        <div class="t"><b>${esc(nm)}</b>${X.AS ? ' <span style="color:#5B9BEA;font-size:11px">원장 선</span>' : ''}<span>${amt(st.cur)} → ${st.last ? amt(st.last.v) : '—'}억</span></div>
         <div class="s"><span>최저 <span class="${st.mn && st.mn.v < 0 ? 'neg' : ''}">${st.mn ? amt(st.mn.v) : '—'}</span>${st.mn ? ' · ' + fDw(X.ds[st.mn.i]) : ''}</span></div>
         <div class="s"><span><span style="color:var(--stress)">투자 ${st.out > 0.5 ? '−' + amt(st.out) : '0'}</span> · <span style="color:var(--safe)">유입 ${st.inn > 0.5 ? '+' + amt(st.inn) : '0'}</span></span></div>
         <div class="mini" data-n="${esc(nm)}"></div></button>`;
@@ -2171,15 +3297,15 @@ const APP = (() => {
   const HATCHf = () => `<pattern id="dhz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${TC.hA}"/><rect width="3" height="6" fill="${TC.hB}"/></pattern>`;
   function dMini(el, X) {
     const W = el.clientWidth || 260, H = el.clientHeight || 74, pt = 4, pb = 4, n = X.n, bw = W / n;
-    const vals = [...X.B, ...X.A].filter(isN); if (!vals.length) { el.innerHTML = ''; return; }
+    const vals = [...X.B, ...(X.AS ? X.AS.vals : [])].filter(isN); if (!vals.length) { el.innerHTML = ''; return; }
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi - lo < 1) hi = lo + 1;
     const Y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
     let sv = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${HATCHf().replace('dhz', 'dhz' + esc(X.name))}</defs>`;
     if (X.cashI >= 0) sv += `<rect x="${bw * X.cashI}" y="0" width="${W - bw * X.cashI}" height="${H}" fill="url(#dhz${esc(X.name)})" opacity=".9"/>`;
     if (lo < 0) sv += `<rect x="0" y="${Y(0)}" width="${W}" height="${H - pb - Y(0)}" fill="${TC.neg}" opacity=".7"/>`;
     sv += `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="${TC.axis}"/>`;
-    sv += `<path d="${stepPath(X.A, 0, bw, Y)}" fill="none" stroke="${TC.ink3}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
     sv += `<path d="${stepPath(X.B, 0, bw, Y)}" fill="none" stroke="${TC.ink}" stroke-width="1.6"/>`;
+    if (X.AS) sv += `<path d="${stepPath(X.AS.vals, 0, bw, Y)}" fill="none" stroke="#5B9BEA" stroke-width="1.6"/>`;
     X.days.forEach(q => { if (Math.abs(q.dB) > 0.5 && isN(q.b)) sv += `<circle cx="${(bw * q.i).toFixed(1)}" cy="${Y(q.b).toFixed(1)}" r="2.6" fill="${q.dB > 0 ? '#4FBFA8' : '#E6A54A'}" stroke="${TC.paper2}" stroke-width="1"/>`; });
     el.innerHTML = sv + '</svg>';
   }
@@ -2190,13 +3316,13 @@ const APP = (() => {
     $('dchSel').innerHTML = ['전체', ...S.ima.filter(im => S.daily.B.rows[im.name]).map(im => im.name)].map(nm => `<button data-n="${esc(nm)}" class="${nm === dsel ? 'on' : ''}">${esc(nm)}</button>`).join('');
     document.querySelectorAll('#dchSel button').forEach(b => b.onclick = () => { dsel = b.dataset.n; document.querySelectorAll('#dsm .dsm-c').forEach(x => x.classList.toggle('on', x.dataset.n === dsel)); dDetail(); });
     $('dchT').textContent = (X.all ? '전체 IMA 합계' : X.name) + ' · 일별 DP 흐름';
-    $('dchS').innerHTML = `현재 기준 B <b style="color:var(--ink)">${amt(st.cur)}</b>억 → ${st.last ? fDw(ds[st.last.i]) + ' <b style="color:var(--ink)">' + amt(st.last.v) + '</b>억' : '—'} · 최저 <b style="color:${st.mn && st.mn.v < 0 ? 'var(--breach)' : 'var(--ink)'}">${st.mn ? amt(st.mn.v) : '—'}</b>${st.mn ? ' (' + fDw(ds[st.mn.i]) + ')' : ''}` +
+    $('dchS').innerHTML = (X.AS ? `<span style="color:#5B9BEA">원장 기준(${esc(X.AS.cut)} 실제 잔액 출발, 가용) ${amt(X.AS.vals.find(isN))}억</span> · ` : '') + `현재 기준 B <b style="color:var(--ink)">${amt(st.cur)}</b>억 → ${st.last ? fDw(ds[st.last.i]) + ' <b style="color:var(--ink)">' + amt(st.last.v) + '</b>억' : '—'} · 최저 <b style="color:${st.mn && st.mn.v < 0 ? 'var(--breach)' : 'var(--ink)'}">${st.mn ? amt(st.mn.v) : '—'}</b>${st.mn ? ' (' + fDw(ds[st.mn.i]) + ')' : ''}` +
       (X.all ? '' : ` · 만기 M-3 ${fD(X.cash)}`) + (isN(X.aum) ? ` · 운용금액 ${amt(X.aum)}억` : '');
     // ---- 차트 ----
     const el = $('dch'), W = el.clientWidth || 1000, mob = W < 640;
     const pl = mob ? 46 : 60, pr = mob ? 8 : 138, pt = 14, ph = mob ? 180 : 240, gap = 12, lh = mob ? 92 : 124, pb = 24;
     const H = pt + ph + gap + lh + pb, iw = W - pl - pr, bw = iw / n, XC = i => pl + bw * (i + .5);
-    const vals = [...X.B, ...X.A].filter(isN);
+    const vals = [...X.B, ...(X.AS ? X.AS.vals : [])].filter(isN);
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
     const stp = niceStep((hi - lo) / (mob ? 4 : 5) || 1); hi = Math.ceil(hi / stp) * stp; lo = Math.floor(lo / stp) * stp; if (hi === lo) hi = lo + stp;
     const Y = v => pt + ph * (1 - (v - lo) / (hi - lo));
@@ -2212,18 +3338,21 @@ const APP = (() => {
       if (axl.length && x - axl[axl.length - 1].x < 40) axl.pop();   // 붙어 있으면 앞 글자 생략
       axl.push({ x, t: toD(d).getUTCMonth() === 0 || i === 0 ? fYM(d) : (toD(d).getUTCMonth() + 1) + '월' }); } });
     axl.forEach(a => sv += `<text x="${a.x + 3}" y="${axY}" font-size="12.3" fill="${TC.ink3}">${a.t}</text>`);
-    sv += `<path d="${stepPath(X.A, pl, bw, Y)}" fill="none" stroke="${TC.ink3}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
     sv += `<path d="${stepPath(X.B, pl, bw, Y)}" fill="none" stroke="${TC.ink}" stroke-width="2"/>`;
+    if (X.AS) sv += `<path d="${stepPath(X.AS.vals, pl, bw, Y)}" fill="none" stroke="#5B9BEA" stroke-width="2.2"/>`;
     X.days.forEach(q => { if (Math.abs(q.dB) > 0.5 && isN(q.b)) sv += `<circle cx="${(pl + bw * q.i).toFixed(1)}" cy="${Y(q.b).toFixed(1)}" r="4" fill="${q.dB > 0 ? '#4FBFA8' : '#E6A54A'}" stroke="${TC.paper}" stroke-width="2"/>`; });
     if (!mob) {   // 오른쪽 끝 직접 표기
       const lb = [...X.B.keys()].reverse().find(i => isN(X.B[i])), la = [...X.A.keys()].reverse().find(i => isN(X.A[i]));
       let yb = lb != null ? Y(X.B[lb]) : null, ya = la != null ? Y(X.A[la]) : null;
       const G = 40;   // 3줄 묶음 높이 — 겹치면 위아래로 벌림
-      if (yb != null && ya != null && Math.abs(yb - ya) < G) { if (yb <= ya) { yb -= (G - (ya - yb)) / 2; ya = yb + G; } else { ya -= (G - (yb - ya)) / 2; yb = ya + G; } }
+      const ls = X.AS ? [...X.AS.vals.keys()].reverse().find(i => isN(X.AS.vals[i])) : null;
+      const LB = [{ k: 'b', y: yb }, { k: 's', y: ls != null ? Y(X.AS.vals[ls]) : null }].filter(o => o.y != null).sort((p, q) => p.y - q.y);
+      for (let k = 1; k < LB.length; k++) if (LB[k].y - LB[k - 1].y < G) LB[k].y = LB[k - 1].y + G;
+      LB.forEach(o => { if (o.k === 'b') yb = o.y; else if (o.k === 'a') ya = o.y; else o.k === 's' && (X.AS.ly = o.y); });
+      if (X.AS && ls != null) sv += `<text x="${pl + bw * (ls + 1) + 6}" y="${X.AS.ly - 6}" font-size="12.3" fill="#5B9BEA" font-weight="700">원장 기준</text><text x="${pl + bw * (ls + 1) + 6}" y="${X.AS.ly + 6}" font-size="11.8" fill="${TC.ink2}">MMF·예금+PIMCO−버퍼</text><text x="${pl + bw * (ls + 1) + 6}" y="${X.AS.ly + 18}" font-size="12.3" fill="${TC.ink2}">${amt(X.AS.vals[ls])}</text>`;
       const lab = (i, y, t, d, v, c1, c2) => { const x = pl + bw * (i + 1) + 6;
         return `<text x="${x}" y="${y - 6}" font-size="12.3" fill="${c1}" font-weight="700">${t}</text><text x="${x}" y="${y + 6}" font-size="11.8" fill="${c2}">${d}</text><text x="${x}" y="${y + 18}" font-size="12.3" fill="${c2}">${v}</text>`; };
-      if (yb != null) sv += lab(lb, yb, '기준 B', '기표 예정 딜까지 반영', amt(X.B[lb]), TC.ink, TC.ink2);
-      if (ya != null) sv += lab(la, ya, '기준 A', '기표완료 딜만 반영', amt(X.A[la]), TC.ink2, TC.ink3);
+      if (yb != null) sv += lab(lb, yb, '기준 B', '예정 딜·이자 반영', amt(X.B[lb]), TC.ink, TC.ink2);
     }
     // ---- 일정 막대 (유입 ▲ 위 / 투자 ▼ 아래) ----
     const lt = pt + ph + gap, mid = lt + lh / 2, rowH = 13, maxBar = lh / 2 - (mob ? 6 : 2 * rowH + 4);
@@ -2267,8 +3396,8 @@ const APP = (() => {
       const q = X.days[i]; if (!q) return;
       cxl.setAttribute('x1', XC(i)); cxl.setAttribute('x2', XC(i)); cxl.setAttribute('opacity', 1);
       const evs = q.ev.slice().sort((a, b) => (a.k === 'out') - (b.k === 'out') || Math.abs(b.v) - Math.abs(a.v));
-      const lines = evs.slice(0, 10).map(e => `<span class="ev ${e.excl || e.pre ? 'x' : e.k === 'out' ? 'o' : 'i'}">${e.k === 'out' ? '▼' : '▲'} ${evTxt(e, X.all)} ${sgn(e.v)}${e.excl ? ' · 기준 B 제외' : e.pre ? ' · 기준일 반영' : ''}</span>`).join('') + (evs.length > 10 ? `<span class="ev x">외 ${evs.length - 10}건</span>` : '');
-      tip.innerHTML = `<b>${fD(q.d)} (${DOW[toD(q.d).getUTCDay()]})</b> · ${esc(X.all ? '전체' : X.name)}<br>기준 B <b>${amt(q.b)}</b>${Math.abs(q.dB) > 0.5 ? ` (전날 ${sgn(q.dB)})` : ''} · 기준 A <b>${amt(q.a)}</b>${lines ? '<br>' + lines : ''}${q.gap ? `<span class="ev x">시트 반영 유입 ${sgn(q.inn)} (같은 달 상환·만기는 시트 규칙상 큰 쪽만 반영)</span>` : ''}`;
+      const lines = evs.slice(0, 10).map(e => `<span class="ev ${e.excl || e.pre ? 'x' : e.k === 'out' ? 'o' : 'i'}">${e.k === 'out' ? '▼' : '▲'} ${evTxt(e, X.all)} ${e.k === 'int' ? sgn1(e.v) : sgn(e.v)}${e.excl ? ' · 기준 B 제외' : e.pre ? ' · 기준일 반영' : ''}</span>`).join('') + (evs.length > 10 ? `<span class="ev x">외 ${evs.length - 10}건</span>` : '');
+      tip.innerHTML = `<b>${fD(q.d)} (${DOW[toD(q.d).getUTCDay()]})</b> · ${esc(X.all ? '전체' : X.name)}<br>기준 B <b>${amt(q.b)}</b>${Math.abs(q.dB) > 0.5 ? ` (전날 ${sgn(q.dB)})` : ''}${X.AS && isN(X.AS.vals[i]) ? `<br><span style="color:#5B9BEA">원장 기준 <b>${amt(X.AS.vals[i])}</b> = MMF·예금 ${amt(X.AS.mmf[i])} + PIMCO ${amt(X.AS.pim[i])} − 버퍼 ${amt(X.AS.buf)} · 기준 B와 차이 ${sgn(X.AS.vals[i] - q.b)}</span>` : ''}${lines ? '<br>' + lines : ''}${q.gap ? `<span class="ev x">시트 반영 유입 ${sgn(q.inn)} (같은 달 상환·만기는 시트 규칙상 큰 쪽만 반영)</span>` : ''}`;
       tip.hidden = false;
       const r = el.getBoundingClientRect(), px = XC(i) * r.width / W, tw = tip.offsetWidth || 260;
       tip.style.left = (px + 14 + tw > r.width ? Math.max(0, px - 14 - tw) : px + 14) + 'px'; tip.style.top = '6px';
@@ -2285,14 +3414,14 @@ const APP = (() => {
     X.days.forEach(q => {
       if (!q.ev.length && Math.abs(q.dB) < 0.5) return; cnt++;
       const evs = q.ev.slice().sort((a, b) => (a.k === 'out') - (b.k === 'out') || Math.abs(b.v) - Math.abs(a.v));
-      const chips = evs.map(e => `<span class="chip ${e.excl || e.pre ? 'x' : e.k === 'out' ? 'out' : 'in'}" title="${esc((e.ima ? '[' + e.ima + '] ' : '') + e.name + (e.d && e.d !== q.d ? ' · 원래 날짜 ' + fD(e.d) : '') + (e.k === 'mat' ? ' · 국내 딜 인벤토리 만기 (기표완료)' : e.k === 'pmat' ? ' · 국내 딜 인벤토리 만기 (기표예정 딜, 기준 B만 반영)' : ''))}">${X.all && e.ima ? '[' + esc(e.ima) + '] ' : ''}${esc(short(e.name, 22))} ${sgn(e.v)}${e.excl ? ' · B 제외' : ''}</span>`).join('');
+      const chips = evs.map(e => `<span class="chip ${e.excl || e.pre ? 'x' : e.k === 'out' ? 'out' : 'in'}" title="${esc((e.ima ? '[' + e.ima + '] ' : '') + e.name + (e.d && e.d !== q.d ? ' · 원래 날짜 ' + fD(e.d) : '') + (e.k === 'mat' ? ' · 국내 딜 인벤토리 만기 (기표완료)' : e.k === 'pmat' ? ' · 국내 딜 인벤토리 만기 (기표예정 딜, 기준 B만 반영)' : ''))}">${X.all && e.ima ? '[' + esc(e.ima) + '] ' : ''}${esc(short(e.name, 22))} ${e.k === 'int' ? sgn1(e.v) : sgn(e.v)}${e.excl ? ' · B 제외' : ''}</span>`).join('');
       const note = q.ev.some(e => e.pre) ? '<div class="mut">기준일 당일 일정 · 시작값에 이미 포함</div>' : q.gap ? `<div class="mut">시트 반영 유입 ${sgn(q.inn)} · 같은 달 상환·만기는 큰 쪽만 반영</div>` : '';
       h += `<tr data-i="${q.i}"><td class="d">${fD(q.d)} (${DOW[toD(q.d).getUTCDay()]})</td><td class="r ${q.dB > 0.5 ? 'up' : q.dB < -0.5 ? 'dn' : ''}">${Math.abs(q.dB) > 0.5 ? sgn(q.dB) : '0'}</td><td class="r${isN(q.b) && q.b < 0 ? ' neg' : ''}">${amt(q.b)}</td><td>${chips || '<span class="mut">일정 표시 없음 (시트 계산 변동)</span>'}${note}</td></tr>`;
     });
     if (!cnt) h += '<tr><td colspan="4" class="none">6개월 안에 예정된 일정 없음</td></tr>';
     $('dev').innerHTML = h + '</tbody>';
     document.querySelectorAll('#dev tr[data-i]').forEach(tr => { tr.onmouseenter = () => show(+tr.dataset.i, true); tr.onmouseleave = hide; });
-    $('dcap').innerHTML = '선과 금액은 Html 전용 시트 일별 표 값 그대로입니다. 막대는 그날 기준 B 변동을 투자(배분 시트의 그날 투자 합계)와 유입(변동 + 투자)으로 나눈 것이고, 딜 이름은 S3~G2 배분 시트·국내 딜 인벤토리 만기일에서 가져왔습니다. 주말·공휴일 일정은 다음 평일에 표시되며, 회색 칩은 기준 B 계산에서 빠지는 행입니다.';
+    $('dcap').innerHTML = (X.AS ? '<b style="color:#5B9BEA">파란 선 원장 기준</b> = AsIs_' + esc(X.name) + ' 엔진 일별 MMF·예금(회사 원장 기준일 실제 잔액에서 출발, 기표 예정 딜 이자는 To-be 금리로 보정, v2.1: 이자·분배금은 지급일에만 MMF로 유입) + 유동성펀드(PIMCO) 평가액 − 현금 버퍼(설정금액 5%). 기준 B와 같은 정의(가용 유동성 = MMF + PIMCO − 5%)로 맞춘 값이며, 엔진은 배분 시트의 예정 행(추가 발굴 포함, 금리 미정은 0%)을 모두 실행하는 것으로 계산합니다. ' : '') + '선과 금액은 Html 전용 시트 일별 표 값 그대로입니다. 막대는 그날 기준 B 변동을 투자(배분 시트의 그날 투자 합계)와 유입(변동 + 투자)으로 나눈 것이고, 딜 이름은 S3~G2 배분 시트·국내 딜 인벤토리 만기일에서 가져왔습니다. 주말·공휴일 일정은 다음 평일에 표시되며, 회색 칩은 기준 B 계산에서 빠지는 행입니다.';
   }
   function daily() {
     const D = S.daily; $('dsec').hidden = !D; if (!D) return;
@@ -2336,6 +3465,7 @@ const APP = (() => {
   }
 
   function kpis() {
+    if (S.v4) return kpisDaily();
     const m = S.months, A = S.Atot, B = S.Btot;
     let minV = Infinity, minI = -1; for (let i = 0; i < Math.min(12, m.length); i++) if (S.longB[i] < minV) { minV = S.longB[i]; minI = i; }
     const invSum = S.ima.reduce((a, im) => a + (im.investable || 0), 0);
@@ -2344,11 +3474,34 @@ const APP = (() => {
     const soon = S.ima.filter(im => im.cash && im.cash >= S.base && im.cash <= lim);
     let out3 = 0, in3 = 0; S.ima.forEach(im => (im.flow || []).forEach((f, i) => { if (f && m[i] <= lim3) { out3 += f.inv; in3 += f.inflow + f.cash; } }));
     const k = [
-      { l: '현재 Dry Powder · 기준 B', v: amt(B.cur), u: '억원', s: '기준 A ' + amt(A.cur) + '억원 (기표완료 딜만)', c: 'var(--accent)' },
+      { l: '현재 Dry Powder · 기준 B', v: amt(B.cur), u: '억원', s: '기표 예정 딜 + 이자·분배금(지급일) 반영 · 보수 미반영', c: 'var(--accent)' },
       { l: '12개월 내 최저 · 장기 투입 가능 합계', v: amt(minV), u: '억원', s: minI >= 0 ? fYM(m[minI]) + ' 말 · 현금화 구간 금액 제외' : '', c: minV < 0 ? 'var(--breach)' : 'var(--seg-1)' },
       { l: '향후 3개월 배분 투자 / 유입', v: amt(out3) + ' / ' + amt(in3), u: '억원', s: fYM(m[0]) + '~' + fYM(lim3) + ' 월말 · 배분 시트 투자 vs 만기·상환·환매', c: 'var(--stress)' },
       { l: '자금 부족(기준 B 음수) IMA', v: negIma.length, u: '개', s: negIma.length ? esc(negIma.map(x => x.name + ' ' + (x.firstNeg.m ? fYM(x.firstNeg.m) : '현재')).join(', ')) + ' 부터' : '현금화 전까지 음수 달 없음', c: negIma.length ? 'var(--breach)' : 'var(--safe)' },
       { l: '3개월 내 만기 M-3', v: soon.length, u: '개 IMA', s: soon.length ? esc(soon.map(x => x.name + ' ' + fD(x.cash)).join(', ')) : fD(S.base) + ' ~ ' + fD(lim) + ' 해당 없음', c: soon.length ? 'var(--stress)' : 'var(--ink-3)' },
+    ];
+    $('kpis').innerHTML = k.map(x => `<div class="kpi" style="--c:${x.c}"><div class="l">${x.l}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${x.s}</div></div>`).join('');
+  }
+
+
+  function kpisDaily() {
+    const ds = S.daily ? S.daily.dates : [], B = S.Btot;
+    let minV = Infinity, minI = -1; S.longD.forEach((v, i) => { if (v < minV) { minV = v; minI = i; } });
+    const negIma = S.ima.filter(im => im.firstNeg);
+    const lim = edate(S.base, 3);
+    const soon = S.ima.filter(im => im.cash && im.cash >= S.base && im.cash <= lim);
+    // 3개월 배분 투자(현금화 전 IMA) / 유입(= 기준 B 변동 + 투자)
+    let out3 = 0; S.ima.forEach(im => AL.forEach(r => { const a = r.amts[im.name]; if (!r.excl && r.date != null && r.date > S.base && r.date <= lim && isN(a) && a > 0 && !(im.cash && r.date >= im.cash)) out3 += a; }));
+    let li = -1; ds.forEach((d, i) => { if (d <= lim) li = i; });
+    const tot = S.daily ? S.daily.B.tot : [];
+    const b3 = li >= 0 ? S.ima.reduce((a, im) => { const x = (im.B.d || [])[li]; return a + (isN(x) ? x : 0); }, 0) : null;
+    const in3 = isN(b3) ? b3 - B.cur + out3 : null;
+    const k = [
+      { l: '현재 Dry Powder · 기준 B', v: amt(B.cur), u: '억원', s: '기표 예정 딜 + 이자·분배금(지급일) 반영 · 보수 미반영', c: 'var(--accent)' },
+      { l: '6개월 내 최저 · 장기 투입 가능 합계', v: minI >= 0 ? amt(minV) : '—', u: '억원', s: minI >= 0 ? fD(ds[minI]) + ' · 평일 기준 · 현금화 구간 금액 제외' : '', c: minV < 0 ? 'var(--breach)' : 'var(--seg-1)' },
+      { l: '향후 3개월 배분 투자 / 유입', v: amt(out3) + ' / ' + amt(in3), u: '억원', s: fD(S.base) + ' ~ ' + fD(lim) + ' · 배분 시트 투자 vs 만기·상환·환매·이자', c: 'var(--stress)' },
+      { l: '자금 부족(기준 B 음수) IMA', v: negIma.length, u: '개', s: negIma.length ? esc(negIma.map(x => x.name + ' ' + (x.firstNeg.m ? fD(x.firstNeg.m) : '현재')).join(', ')) + ' 부터' : '현금화 전 6개월 안 음수 없음', c: negIma.length ? 'var(--breach)' : 'var(--safe)' },
+      { l: '3개월 내 만기 M-3', v: soon.length, u: '개 IMA', s: soon.length ? esc(soon.map(x => x.name + ' ' + fD(x.cash)).join(', ')) : fD(S.base) + ' ~ ' + fD(lim) + ' 해당 없음', c: soon.length ? 'var(--stress)' : 'var(--safe)' }
     ];
     $('kpis').innerHTML = k.map(x => `<div class="kpi" style="--c:${x.c}"><div class="l">${x.l}</div><div class="v">${x.v}<small>${x.u}</small></div><div class="s">${x.s}</div></div>`).join('');
   }
@@ -2362,10 +3515,10 @@ const APP = (() => {
       return `<button class="card" data-n="${esc(im.name)}" aria-label="${esc(im.name)} Dash Board 정보 열기">
         <div class="hd"><span class="nm">${esc(im.name)}</span><span class="aum">AUM ${amt(aum)}억</span></div>
         <div class="per">만기 M-3 ${fD(im.cash)} · 만기 ${fD(im.mat)}</div>
-        <div class="mgrid"><div><span class="k">DP 기준 A</span><span class="v">${amt(im.A.cur)}</span></div><div><span class="k">DP 기준 B</span><span class="v${isN(im.B.cur) && im.B.cur < 0 ? ' neg' : ''}">${amt(im.B.cur)}</span></div></div>
+        <div class="mgrid"><div><span class="k">DP 기준 B</span><span class="v${isN(im.B.cur) && im.B.cur < 0 ? ' neg' : ''}">${amt(im.B.cur)}</span></div></div>
         <div class="bar"><i style="width:${w(dom)}%;background:var(--seg-1)"></i><i style="width:${w(glo)}%;background:var(--seg-3)"></i><i style="width:${w(liq)}%;background:var(--accent)"></i></div>
         <div class="legend"><span style="--c:var(--seg-1)">국내 ${pct(dom, 0)}</span><span style="--c:var(--seg-3)">글로벌 ${pct(glo, 0)}</span><span style="--c:var(--accent)">유동성 ${pct(liq, 0)}</span></div>
-        <div class="yrow"><span class="lab">예상 고객수익률</span> <span class="y">${isN(y) ? pct(y, 2) : esc(txt(y) || '—')}</span>${delta}</div>
+        <div class="yrow"><span class="lab" title="Html 전용 시트 값 = 엑셀 엔진 결과(운용현황·시뮬레이션과 같은 기준). 지급일 기준 화면(v2.1)은 이자 재투자 시점 차이로 0.01%p 안팎 낮을 수 있음">예상 고객수익률 <small style="opacity:.7">엑셀 엔진</small></span> <span class="y">${isN(y) ? pct(y, 2) : esc(txt(y) || '—')}</span>${delta}</div>
         <span class="more">${DB[im.name] ? 'Dash Board 정보 보기 →' : '상세 보기 →'}</span>
       </button>`;
     }).join('');
@@ -2373,8 +3526,9 @@ const APP = (() => {
   }
 
   function heat() {
+    { const el = $('heatsec'); if (el) el.hidden = !!S.v4; } if (S.v4) return;
     const m = S.months, key = basis;
-    $('heatnote').textContent = key === 'A' ? '기표완료 딜의 만기상환·해외펀드 환매 입금만 반영' : '기준 A − 배분 시트 투자 + 상환·기표예정 딜 만기 (현금화 월부터 A와 같음)';
+    $('heatnote').textContent = key === 'A' ? '기표완료 딜의 만기상환·해외펀드 환매 입금만 반영' : '출발값 + 만기·환매·상환·기표예정 딜 만기 − 배분 시트 투자 + 이자·분배금 수령(지급일 기준, 보수 미반영) · 현금화 월부터는 회수 현금 전체';
     let yrs = '', prevY = null, span = 0; const ys = m.map(x => toD(x).getUTCFullYear());
     ys.forEach((y, i) => { if (y !== prevY) { if (prevY !== null) yrs += `<th class="yr" colspan="${span}" style="text-align:left">${prevY}</th>`; prevY = y; span = 1; } else span++; if (i === ys.length - 1) yrs += `<th class="yr" colspan="${span}" style="text-align:left">${y}</th>`; });
     let h = `<thead><tr><th class="rowh"></th><th></th><th></th>${yrs}</tr><tr><th class="rowh">IMA</th><th class="cd">만기 M-3</th><th>현재</th>${m.map(x => `<th>${String(toD(x).getUTCMonth() + 1)}월</th>`).join('')}</tr></thead><tbody>`;
@@ -2604,9 +3758,8 @@ const APP = (() => {
       kp('모집금액', amt1(kvGet('모집금액')), '억원') +
       kp('이자수령금액', amt1(b && b.interest), '억원', b && isN(b.interest) && b.interest < 0) +
       kp('가용유동성', amt1(kvGet('가용유동성')), '억원') +
-      kp('DP 기준 A · 현재', amt(im.A.cur), '억원') +
       kp('DP 기준 B · 현재', amt(im.B.cur), '억원', isN(im.B.cur) && im.B.cur < 0) +
-      kp('예상 고객수익률', isN(col(d, '예상고객')) ? pct(col(d, '예상고객'), 2) : esc(txt(col(d, '예상고객')) || '—'), '') +
+      kp('예상 고객수익률 (엑셀 엔진)', isN(col(d, '예상고객')) ? pct(col(d, '예상고객'), 2) : esc(txt(col(d, '예상고객')) || '—'), '') +
       kp('고객 기준수익률', isN(col(d, '고객기준')) ? pct(col(d, '고객기준'), 2) : esc(txt(col(d, '고객기준')) || '—'), '') +
       '</div>';
     h += imaMix(n);
@@ -2654,7 +3807,7 @@ const APP = (() => {
   function notesFill() { $('notes').innerHTML = S.notes.map(esc).join('<br>'); }
   function fDT(iso) { const d = new Date(iso); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${d.getFullYear() % 100}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
   function render() {
-    $('meta').innerHTML = `<span>기준일 <b>${fD(S.base)}</b></span><span>파일 <b>${esc(fileName)}</b>${srcOD ? ` · OneDrive 저장 <b>${esc(fDT(srcOD.mod))}</b>` : ''}${srcNote ? ` · ${srcNote}` : ''}</span><span>IMA <b>${S.ima.length}</b>개 · 월 <b>${S.months.length}</b>개</span>`;
+    $('meta').innerHTML = `<span>기준일 <b>${fD(S.base)}</b></span><span>파일 <b>${esc(fileName)}</b>${srcOD ? ` · OneDrive 저장 <b>${esc(fDT(srcOD.mod))}</b>` : ''}${srcNote ? ` · ${srcNote}` : ''}</span><span>IMA <b>${S.ima.length}</b>개 · ${S.v4 ? `평일 <b>${S.daily ? S.daily.dates.length : 0}</b>일` : `월 <b>${S.months.length}</b>개`}</span>`;
     kpis(); daily(); heat(); mix(); sched(); timeline(); cards(); notesFill(); imaSel(); simInit(); g2Init();
   }
 
@@ -2674,8 +3827,13 @@ const APP = (() => {
       derive(S, AL);
       try { INV = parseInv(await book.sheet('국내 딜 인벤토리'), await book.sheet('해외 딜 인벤토리'), S); } catch (e) { INV = null; }
       window.__INV = INV;
-      FUND = {}; for (const im of S.ima) { try { const f = parseFund(await book.sheet(im.name)); if (f) { f.name = im.name; FUND[im.name] = f; } } catch (e) {} }
+      FUND = {}; for (const im of S.ima) { try { const f = parseFund((await book.sheet(im.name + '(구)')) || (await book.sheet(im.name))); if (f) { f.name = im.name; FUND[im.name] = f; } } catch (e) {} }   // v3: 기존 모델은 'S1(구)'
       window.__FUND = FUND;
+      ASIS = {}; for (const n of ASIS_SERIES) { try { let a = parseAsIs(await book.sheet('AsIs_' + n), n); if (!a && (await book.sheet(n + '(구)'))) a = parseAsIs(await book.sheet(n), n); if (a) { a.sheetName = (await book.sheet('AsIs_' + n)) ? 'AsIs_' + n : n; ASIS[n] = a; } } catch (e) { console.warn('AsIs', n, e); } }   // v3: 엔진 = S1 시트
+      try { const ps = await book.sheet('AsIs_지급일정'); if (ps) PAYS = parsePaySched(ps); else { const L2 = []; for (const n of ASIS_SERIES) L2.push([n, await book.sheet(n)]); PAYS = parsePaySchedSer(L2); } } catch (e) { PAYS = null; }
+      try { ASLED = parseAsLed(await book.sheet('AsIs_거래내역')); } catch (e) { ASLED = {}; }
+      try { const o = await book.sheet('AsIs_지급주기'), p = await book.sheet('AsIs_지급일정'); ASCYC = o ? parseCyc(o) : p ? parseCyc(p, 'IJKL', 14) : (await book.sheet('AsIs_설정')) ? parseCyc(await book.sheet('AsIs_설정'), ['BV', 'BW', 'BX', 'BY'].join('|'), 12, 3) : await (async () => { const out = []; for (const n of ASIS_SERIES) { const sh = await book.sheet(n); if (!sh) continue; parseCyc(sh, ['BB', 'AY', 'AZ', 'BA'].join('|'), 12, 3).forEach(o => { o.ima = n; out.push(o); }); } return out; })(); } catch (e) { ASCYC = []; }
+      window.__ASIS = ASIS;
       $('empty').hidden = true; $('app').hidden = false; $('reopen').hidden = false; $('tabs').hidden = false;
       APP.go(location.hash.slice(1));
       render(); document.body.classList.add('ready');
@@ -2700,8 +3858,8 @@ const APP = (() => {
     document.querySelectorAll('#dunit button').forEach(b => b.onclick = () => { dunit = b.dataset.u; document.querySelectorAll('#dunit button').forEach(x => x.classList.toggle('on', x === b)); dTable(); });
     document.querySelectorAll('#unit button').forEach(b => b.onclick = () => { unit = b.dataset.u; document.querySelectorAll('#unit button').forEach(x => x.classList.toggle('on', x === b)); heat(); });
     const go = pg => {
-      if (!['appx', 'sim', 'g2', 'dp'].includes(pg)) pg = 'g2';   // 처음 열면 시리즈 대시보드
-      $('page-dp').hidden = pg !== 'dp'; $('page-appx').hidden = pg !== 'appx'; $('page-sim').hidden = pg !== 'sim'; $('page-g2').hidden = pg !== 'g2';
+      if (!['appx', 'sim', 'g2', 'dp'].includes(pg)) pg = 'g2';   // 처음 열면 시리즈 운용현황 (수익 추정 탭은 운용현황에 합침)
+      $('page-dp').hidden = pg !== 'dp'; $('page-appx').hidden = pg !== 'appx'; $('page-sim').hidden = pg !== 'sim'; $('page-g2').hidden = pg !== 'g2'; $('page-asis').hidden = pg !== 'asis';
       document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === pg));
       try { if (location.hash !== '#' + pg) history.replaceState(null, '', '#' + pg); } catch (e) {}
       window.scrollTo(0, 0);
